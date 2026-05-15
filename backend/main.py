@@ -142,7 +142,7 @@ app.add_middleware(
 
 # ── Routes ────────────────────────────────────────────────────────────────────
 
-@app.get("/", tags=["health"])
+@app.get("/health", tags=["health"])
 def health():
     return {"status": "ok", "version": "2.0.0"}
 
