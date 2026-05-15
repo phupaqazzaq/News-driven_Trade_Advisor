@@ -11,7 +11,7 @@ FROM python:3.12-slim
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc libpq-dev libcurl4 ca-certificates curl \
+    gcc libpq-dev libcurl4 ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
@@ -20,9 +20,8 @@ RUN pip install --no-cache-dir -r requirements.txt \
 
 COPY backend/ ./backend/
 COPY --from=frontend /build/dist ./frontend/dist
-COPY start.sh .
-RUN chmod +x start.sh && mkdir -p backend/db
+RUN mkdir -p backend/db
 
 EXPOSE 8000
 
-CMD ["./start.sh"]
+CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
