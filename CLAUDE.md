@@ -12,9 +12,9 @@ and a cited news reference panel showing every article that influenced the decis
 cd ~/Desktop/idwbp
 python3 run.py SPY          # any ticker works: AAPL, BTC-USD, QQQ, etc.
 
-# API server (Phase 2 — not built yet)
+# API server (Phase 2)
 cd ~/Desktop/idwbp
-uvicorn backend.main:app --reload
+python3 -m uvicorn backend.main:app --port 8000 --reload
 ```
 
 ## Python environment
@@ -136,7 +136,22 @@ docker compose up --build
 # Visit http://localhost:8000 — FastAPI serves both the API and the React build
 ```
 
-### Deploy to Railway (one click)
+### Deploy to Railway
+**Live URL: https://trade-advisor-production-d49d.up.railway.app**
+
+To redeploy after changes:
+```bash
+git push origin main
+railway up --detach --service trade-advisor
+```
+
+Key Railway config notes:
+- `railway.toml` uses `builder = "dockerfile"` — Railway builds the multi-stage Dockerfile directly
+- Health check hits `/health` (not `/`) — root `/` serves the React SPA
+- `PORT=8000` is set in Railway env vars; Dockerfile CMD hardcodes port 8000
+- Do NOT switch builder back to `nixpacks` — it ignores the Dockerfile and `$PORT` won't expand
+
+To deploy fresh:
 1. Push repo to GitHub
 2. New Railway project → "Deploy from GitHub repo"
 3. Railway reads `railway.toml` automatically
@@ -168,10 +183,10 @@ An HTML alert fires whenever a watchlist ticker's verdict changes (WAIT→BUY, B
 | `backend/db/database.py` | Updated: reads DATABASE_URL from env, supports PostgreSQL |
 | `backend/main.py` | Updated: serves `frontend/dist` as SPA when dist/ exists |
 
-## API endpoints (Phase 2)
+## API endpoints
 | Method | Path | Description |
 |---|---|---|
-| GET | `/` | Health check |
+| GET | `/health` | Health check — returns `{"status":"ok","version":"2.0.0"}` |
 | GET | `/analyze/{ticker}` | Full analysis — cached 5 min, `?force=true` to bypass |
 | GET | `/history/{ticker}` | Past signals (summary), `?limit=20` |
 | GET | `/history/{ticker}/full` | Past signals with full article list, `?limit=5` |
@@ -179,8 +194,11 @@ An HTML alert fires whenever a watchlist ticker's verdict changes (WAIT→BUY, B
 | GET | `/watchlist` | All watchlist tickers + latest signal |
 | POST | `/watchlist/{ticker}` | Add ticker to watchlist |
 | DELETE | `/watchlist/{ticker}` | Remove ticker from watchlist |
+| GET | `/chart/{ticker}` | OHLCV + SMA50/SMA200, `?period=1mo\|3mo\|6mo\|1y\|2y` |
 
 Interactive docs at **http://localhost:8000/docs** when server is running.
+
+`/` and all unmatched routes serve the React SPA (`frontend/dist/index.html`).
 
 ## DB location
 `backend/db/signals.db` — SQLite, two tables: `signals`, `watchlist`
