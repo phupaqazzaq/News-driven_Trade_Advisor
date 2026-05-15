@@ -1,0 +1,108 @@
+import { useState } from 'react'
+import { addToWatchlist, removeFromWatchlist } from '../api'
+
+const VERDICT_STYLES = {
+  'BUY':         { border: 'border-emerald-500', bg: 'bg-emerald-500/10', text: 'text-emerald-400', icon: '↑' },
+  'WAIT':        { border: 'border-amber-400',   bg: 'bg-amber-400/10',   text: 'text-amber-400',   icon: '⏳' },
+  'SELL / AVOID':{ border: 'border-red-500',     bg: 'bg-red-500/10',     text: 'text-red-400',     icon: '↓' },
+}
+
+function ScoreBar({ label, score, color }) {
+  const pct = Math.round(score * 100)
+  return (
+    <div>
+      <div className="flex justify-between text-xs mb-1">
+        <span className="text-slate-400">{label}</span>
+        <span className={color}>{pct}%</span>
+      </div>
+      <div className="h-1.5 bg-slate-700 rounded-full overflow-hidden">
+        <div
+          className={`h-full rounded-full transition-all duration-700 ${
+            score >= 0.62 ? 'bg-emerald-500' : score >= 0.42 ? 'bg-amber-400' : 'bg-red-500'
+          }`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
+  )
+}
+
+export default function VerdictCard({ result, onWatchlistChange }) {
+  const [watchlisted, setWatchlisted] = useState(false)
+  const [wlLoading, setWlLoading] = useState(false)
+
+  const style = VERDICT_STYLES[result.verdict] ?? VERDICT_STYLES['WAIT']
+  const price = result.current_price
+    ? `${result.currency} ${Number(result.current_price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    : null
+
+  const toggleWatchlist = async () => {
+    setWlLoading(true)
+    try {
+      if (watchlisted) {
+        await removeFromWatchlist(result.ticker)
+        setWatchlisted(false)
+      } else {
+        await addToWatchlist(result.ticker)
+        setWatchlisted(true)
+      }
+      onWatchlistChange?.()
+    } catch (_) {}
+    setWlLoading(false)
+  }
+
+  return (
+    <div className={`rounded-xl border ${style.border} ${style.bg} p-6`}>
+      <div className="flex items-start justify-between gap-4">
+
+        {/* Left: ticker info + verdict */}
+        <div className="flex-1">
+          <div className="flex items-baseline gap-3 mb-1">
+            <span className="text-3xl font-bold font-mono text-white">{result.ticker}</span>
+            {price && <span className="text-slate-400 text-sm">{price}</span>}
+            {result.cached && (
+              <span className="text-xs text-slate-500 bg-slate-800 px-2 py-0.5 rounded">cached</span>
+            )}
+          </div>
+          <p className="text-slate-400 text-sm mb-4">{result.name}{result.sector ? ` · ${result.sector}` : ''}</p>
+
+          <div className="flex items-center gap-4 mb-5">
+            <span className={`text-5xl font-black ${style.text}`}>{style.icon}</span>
+            <div>
+              <div className={`text-3xl font-bold ${style.text}`}>{result.verdict}</div>
+              <div className="text-slate-400 text-sm">{result.confidence_pct}% confidence</div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4 max-w-lg">
+            <ScoreBar label="Technical" score={result.scores.technical} color="text-blue-400" />
+            <ScoreBar label="Sentiment" score={result.scores.sentiment} color="text-purple-400" />
+            <ScoreBar label="Macro" score={result.scores.macro} color="text-orange-400" />
+          </div>
+        </div>
+
+        {/* Right: watchlist button */}
+        <button
+          onClick={toggleWatchlist}
+          disabled={wlLoading}
+          title={watchlisted ? 'Remove from watchlist' : 'Add to watchlist'}
+          className={`mt-1 px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors
+            ${watchlisted
+              ? 'bg-blue-500/20 border-blue-500 text-blue-400 hover:bg-red-500/20 hover:border-red-500 hover:text-red-400'
+              : 'bg-slate-700 border-slate-600 text-slate-300 hover:border-blue-500 hover:text-blue-400'
+            } disabled:opacity-40`}
+        >
+          {watchlisted ? '★ Watching' : '☆ Watch'}
+        </button>
+      </div>
+
+      {/* Suggested action */}
+      <div className="mt-5 pt-4 border-t border-slate-700/60">
+        <p className="text-sm text-slate-300">
+          <span className="text-slate-500 mr-1">Suggested:</span>
+          {result.suggested_action}
+        </p>
+      </div>
+    </div>
+  )
+}

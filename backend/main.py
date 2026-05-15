@@ -1,0 +1,375 @@
+"""
+Trade Advisor — FastAPI backend
+Run: uvicorn backend.main:app --reload  (from ~/Desktop/idwbp)
+Docs: http://localhost:8000/docs
+"""
+import asyncio
+import json
+import os
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy.orm import Session
+
+from backend.analyzer.engine import run as _analyze, AnalysisResult
+from backend.db.database import get_db, init_db
+from backend.db.models import Signal, WatchlistItem
+
+# ── In-memory cache (5-minute TTL per ticker) ────────────────────────────────
+_CACHE_TTL = 300
+_cache: dict[str, tuple[datetime, dict]] = {}
+
+
+def _get_cached(ticker: str) -> dict | None:
+    if ticker in _cache:
+        ts, data = _cache[ticker]
+        if (datetime.now(timezone.utc) - ts).total_seconds() < _CACHE_TTL:
+            return data
+    return None
+
+
+def _set_cached(ticker: str, data: dict) -> None:
+    _cache[ticker] = (datetime.now(timezone.utc), data)
+
+
+# ── Serialisation helper ──────────────────────────────────────────────────────
+def _result_to_dict(r: AnalysisResult, cached: bool = False) -> dict:
+    return {
+        "ticker": r.ticker,
+        "analyzed_at": datetime.now(timezone.utc).isoformat(),
+        "cached": cached,
+        "name": r.info.get("name", r.ticker),
+        "sector": r.info.get("sector", ""),
+        "currency": r.info.get("currency", "USD"),
+        "current_price": r.info.get("current_price"),
+        "verdict": r.verdict,
+        "verdict_color": r.verdict_color,
+        "composite_score": round(r.composite_score, 4),
+        "confidence_pct": r.confidence_pct,
+        "suggested_action": r.suggested_action,
+        "scores": {
+            "technical": round(r.tech_score, 4),
+            "sentiment": round(r.sentiment_score, 4),
+            "macro": round(r.macro.score, 4),
+        },
+        "technical": {
+            "score": round(r.tech_score, 4),
+            "votes": [
+                {"name": v.name, "value": v.value, "vote": v.vote, "label": v.label}
+                for v in r.tech_votes
+            ],
+        },
+        "sentiment": {
+            "score": round(r.sentiment_score, 4),
+            "article_count": len(r.articles),
+            "bullish_count": sum(1 for a in r.articles if a.get("sentiment") == "bullish"),
+            "bearish_count": sum(1 for a in r.articles if a.get("sentiment") == "bearish"),
+            "neutral_count": sum(1 for a in r.articles if a.get("sentiment") == "neutral"),
+        },
+        "macro": {
+            "score": round(r.macro.score, 4),
+            "vix": r.macro.vix,
+            "yield_10y": r.macro.yield_10y,
+            "yield_change_30d": round(r.macro.yield_change_30d, 4),
+            "summary": r.macro.summary,
+        },
+        "articles": sorted(
+            r.articles,
+            key=lambda a: (
+                {"HIGH": 3, "MEDIUM": 2, "LOW": 1}.get(a.get("impact_weight", "LOW"), 0),
+                a.get("confidence", 0),
+            ),
+            reverse=True,
+        ),
+    }
+
+
+def _save_signal(result: AnalysisResult) -> None:
+    from backend.db.database import SessionLocal
+    data = _result_to_dict(result)
+    db = SessionLocal()
+    try:
+        db.add(Signal(
+            ticker=result.ticker,
+            verdict=result.verdict,
+            composite_score=result.composite_score,
+            confidence_pct=result.confidence_pct,
+            tech_score=result.tech_score,
+            sentiment_score=result.sentiment_score,
+            macro_score=result.macro.score,
+            article_count=len(result.articles),
+            suggested_action=result.suggested_action,
+            full_result_json=json.dumps(data),
+        ))
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+
+
+# ── App lifecycle ─────────────────────────────────────────────────────────────
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    from backend import scheduler
+    scheduler.start()
+    yield
+    from backend import scheduler
+    scheduler.stop()
+
+
+app = FastAPI(
+    title="Trade Advisor API",
+    description="BUY / WAIT / SELL signals powered by technical analysis, FinBERT sentiment, and macro indicators.",
+    version="2.0.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# ── Routes ────────────────────────────────────────────────────────────────────
+
+@app.get("/", tags=["health"])
+def health():
+    return {"status": "ok", "version": "2.0.0"}
+
+
+@app.get("/analyze/{ticker}", tags=["analysis"])
+async def analyze(
+    ticker: str,
+    force: bool = Query(False, description="Skip cache and force fresh analysis"),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """
+    Run full analysis for a ticker.
+    Returns BUY / WAIT / SELL verdict with technical indicators, news references, and macro data.
+    Results are cached for 5 minutes. Pass `?force=true` to bypass cache.
+    """
+    ticker = ticker.upper().strip()
+
+    if not force:
+        cached = _get_cached(ticker)
+        if cached:
+            cached["cached"] = True
+            return cached
+
+    try:
+        result: AnalysisResult = await asyncio.to_thread(_analyze, ticker)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Analysis failed: {exc}")
+
+    data = _result_to_dict(result, cached=False)
+    _set_cached(ticker, data)
+
+    await asyncio.to_thread(_save_signal, result)
+
+    return data
+
+
+@app.get("/history/{ticker}", tags=["analysis"])
+def history(
+    ticker: str,
+    limit: int = Query(20, ge=1, le=100, description="Number of past signals to return"),
+    db: Session = Depends(get_db),
+) -> list[dict[str, Any]]:
+    """Return past signals for a ticker, newest first."""
+    ticker = ticker.upper().strip()
+    rows = (
+        db.query(Signal)
+        .filter(Signal.ticker == ticker)
+        .order_by(Signal.created_at.desc())
+        .limit(limit)
+        .all()
+    )
+    return [
+        {
+            "id": r.id,
+            "ticker": r.ticker,
+            "verdict": r.verdict,
+            "composite_score": r.composite_score,
+            "confidence_pct": r.confidence_pct,
+            "tech_score": r.tech_score,
+            "sentiment_score": r.sentiment_score,
+            "macro_score": r.macro_score,
+            "article_count": r.article_count,
+            "suggested_action": r.suggested_action,
+            "analyzed_at": r.created_at.isoformat() if r.created_at else None,
+        }
+        for r in rows
+    ]
+
+
+@app.get("/history/{ticker}/full", tags=["analysis"])
+def history_full(
+    ticker: str,
+    limit: int = Query(5, ge=1, le=20),
+    db: Session = Depends(get_db),
+) -> list[dict[str, Any]]:
+    """Return full serialised past analyses (including articles) for a ticker."""
+    ticker = ticker.upper().strip()
+    rows = (
+        db.query(Signal)
+        .filter(Signal.ticker == ticker)
+        .order_by(Signal.created_at.desc())
+        .limit(limit)
+        .all()
+    )
+    results = []
+    for r in rows:
+        try:
+            data = json.loads(r.full_result_json)
+            data["db_id"] = r.id
+            results.append(data)
+        except Exception:
+            results.append({"id": r.id, "ticker": r.ticker, "error": "could not parse stored result"})
+    return results
+
+
+@app.get("/news/{ticker}", tags=["news"])
+async def news(ticker: str) -> dict[str, Any]:
+    """
+    Fetch and score the latest news for a ticker without running the full analysis.
+    Useful for a quick news-only refresh.
+    """
+    from backend.data.news import fetch_all
+    from backend.analyzer.sentiment import score_articles
+
+    ticker = ticker.upper().strip()
+    try:
+        articles = await asyncio.to_thread(fetch_all, ticker)
+        articles = await asyncio.to_thread(score_articles, articles)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+    sorted_articles = sorted(
+        articles,
+        key=lambda a: (
+            {"HIGH": 3, "MEDIUM": 2, "LOW": 1}.get(a.get("impact_weight", "LOW"), 0),
+            a.get("confidence", 0),
+        ),
+        reverse=True,
+    )
+    bullish = sum(1 for a in articles if a.get("sentiment") == "bullish")
+    bearish = sum(1 for a in articles if a.get("sentiment") == "bearish")
+
+    return {
+        "ticker": ticker,
+        "fetched_at": datetime.now(timezone.utc).isoformat(),
+        "article_count": len(articles),
+        "bullish_count": bullish,
+        "bearish_count": bearish,
+        "neutral_count": len(articles) - bullish - bearish,
+        "articles": sorted_articles,
+    }
+
+
+@app.get("/watchlist", tags=["watchlist"])
+def get_watchlist(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
+    """Return all watchlist tickers with their most recent signal summary."""
+    items = db.query(WatchlistItem).order_by(WatchlistItem.added_at.desc()).all()
+    result = []
+    for item in items:
+        latest = (
+            db.query(Signal)
+            .filter(Signal.ticker == item.ticker)
+            .order_by(Signal.created_at.desc())
+            .first()
+        )
+        result.append({
+            "ticker": item.ticker,
+            "added_at": item.added_at.isoformat() if item.added_at else None,
+            "latest_signal": {
+                "verdict": latest.verdict,
+                "composite_score": latest.composite_score,
+                "confidence_pct": latest.confidence_pct,
+                "analyzed_at": latest.created_at.isoformat() if latest.created_at else None,
+            } if latest else None,
+        })
+    return result
+
+
+@app.post("/watchlist/{ticker}", status_code=201, tags=["watchlist"])
+def add_to_watchlist(ticker: str, db: Session = Depends(get_db)) -> dict[str, str]:
+    """Add a ticker to the watchlist for hourly auto-refresh."""
+    ticker = ticker.upper().strip()
+    existing = db.query(WatchlistItem).filter(WatchlistItem.ticker == ticker).first()
+    if existing:
+        raise HTTPException(status_code=409, detail=f"{ticker} is already on the watchlist.")
+    db.add(WatchlistItem(ticker=ticker))
+    db.commit()
+    return {"message": f"{ticker} added to watchlist."}
+
+
+@app.delete("/watchlist/{ticker}", tags=["watchlist"])
+def remove_from_watchlist(ticker: str, db: Session = Depends(get_db)) -> dict[str, str]:
+    """Remove a ticker from the watchlist."""
+    ticker = ticker.upper().strip()
+    item = db.query(WatchlistItem).filter(WatchlistItem.ticker == ticker).first()
+    if not item:
+        raise HTTPException(status_code=404, detail=f"{ticker} is not on the watchlist.")
+    db.delete(item)
+    db.commit()
+    return {"message": f"{ticker} removed from watchlist."}
+
+
+@app.get("/chart/{ticker}", tags=["chart"])
+async def chart_data(
+    ticker: str,
+    period: str = Query("6mo", description="1mo | 3mo | 6mo | 1y | 2y"),
+) -> dict[str, Any]:
+    """
+    Return OHLCV + SMA50 + SMA200 for charting.
+    SMAs are computed on 2y of data so the lines are accurate even for short periods.
+    """
+    import pandas as pd
+    from backend.data.fetcher import get_ohlcv
+
+    ticker = ticker.upper().strip()
+    valid = {"1mo", "3mo", "6mo", "1y", "2y"}
+    if period not in valid:
+        raise HTTPException(status_code=400, detail=f"period must be one of {valid}")
+
+    try:
+        df_full = await asyncio.to_thread(get_ohlcv, ticker, "2y")
+        df_full["sma50"] = df_full["Close"].rolling(50).mean()
+        df_full["sma200"] = df_full["Close"].rolling(200).mean()
+
+        period_days = {"1mo": 30, "3mo": 90, "6mo": 180, "1y": 365, "2y": 730}
+        df = df_full.iloc[-period_days[period]:]
+
+        return {
+            "ticker": ticker,
+            "period": period,
+            "dates": [str(d.date()) for d in df.index],
+            "close": [round(float(v), 2) for v in df["Close"]],
+            "sma50": [round(float(v), 2) if pd.notna(v) else None for v in df["sma50"]],
+            "sma200": [round(float(v), 2) if pd.notna(v) else None for v in df["sma200"]],
+            "volume": [int(v) for v in df["Volume"]],
+        }
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+# ── Serve React build in production ──────────────────────────────────────────
+# When frontend/dist exists (after `npm run build`), FastAPI serves it directly.
+# All API routes above take precedence; this catches everything else (SPA routing).
+_dist = Path(__file__).parent.parent / "frontend" / "dist"
+if _dist.exists():
+    app.mount("/", StaticFiles(directory=str(_dist), html=True), name="spa")

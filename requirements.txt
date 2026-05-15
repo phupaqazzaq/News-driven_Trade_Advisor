@@ -1,0 +1,21 @@
+# Phase 1 — CLI
+yfinance>=0.2.36
+pandas>=2.0.0
+requests>=2.31.0
+feedparser>=6.0.10
+rich>=13.7.0
+vaderSentiment>=3.3.2
+
+# Phase 2 — API server
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+sqlalchemy>=2.0.0
+apscheduler>=3.10.0
+aiofiles>=23.0.0
+
+# Phase 4 — Production (PostgreSQL driver, install only if using PostgreSQL)
+# psycopg2-binary>=2.9.0
+
+# Optional — uncomment for FinBERT (better sentiment accuracy, ~400 MB download on first run)
+# transformers>=4.35.0
+# torch>=2.1.0
