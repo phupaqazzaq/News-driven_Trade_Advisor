@@ -12,7 +12,9 @@ WEIGHTS = {"technical": 0.60, "sentiment": 0.25, "macro": 0.15}
 
 @dataclass
 class AnalysisResult:
-    ticker: str
+    ticker: str             # resolved (e.g. ADVANC.BK)
+    ticker_input: str       # what the user typed
+    market: str             # "US" | "TH"
     info: dict
     verdict: str            # "BUY" | "WAIT" | "SELL / AVOID"
     verdict_color: str      # "green" | "yellow" | "red"
@@ -55,13 +57,15 @@ def _suggested_action(verdict: str, tech_votes: list[IndicatorVote], articles: l
 
 
 def run(ticker: str) -> AnalysisResult:
-    ticker = ticker.upper().strip()
+    from ..data.set_tickers import normalize_ticker
+    ticker_input = ticker.upper().strip()
+    ticker_resolved, market = normalize_ticker(ticker_input)
 
     with ThreadPoolExecutor(max_workers=4) as executor:
-        f_info = executor.submit(get_info, ticker)
-        f_ohlcv = executor.submit(get_ohlcv, ticker)
-        f_articles = executor.submit(fetch_all, ticker)
-        f_macro = executor.submit(_macro_analyze, ticker)
+        f_info = executor.submit(get_info, ticker_resolved)
+        f_ohlcv = executor.submit(get_ohlcv, ticker_resolved)
+        f_articles = executor.submit(fetch_all, ticker_resolved, market)
+        f_macro = executor.submit(_macro_analyze, ticker_resolved, market)
         info = f_info.result()
         df = f_ohlcv.result()
         articles = f_articles.result()
@@ -82,7 +86,9 @@ def run(ticker: str) -> AnalysisResult:
     action = _suggested_action(verdict, tech_votes, articles)
 
     return AnalysisResult(
-        ticker=ticker,
+        ticker=ticker_resolved,
+        ticker_input=ticker_input,
+        market=market,
         info=info,
         verdict=verdict,
         verdict_color=color,

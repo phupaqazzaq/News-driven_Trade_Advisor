@@ -35,13 +35,18 @@ idwbp/
 ├── requirements.txt
 └── backend/
     ├── data/
-    │   ├── fetcher.py      ← yfinance wrappers: get_ohlcv(), get_info(), get_yahoo_news()
-    │   └── news.py         ← multi-source RSS aggregator: fetch_all(ticker) → list[dict]
+    │   ├── fetcher.py          ← yfinance wrappers: get_ohlcv(), get_info(), get_yahoo_news()
+    │   ├── news.py             ← fetch_all(ticker, market) → routes US or Thai sources
+    │   ├── set_tickers.py      ← SET50 list, detect_market(), normalize_ticker()
+    │   └── thai_news/
+    │       ├── settrade.py     ← Settrade RSS + scrape fallback
+    │       ├── set_official.py ← SET.or.th RSS
+    │       └── thai_media.py   ← Kaohoon, Bangkok Post, Thansettakij, Bangkokbiznews RSS
     └── analyzer/
-        ├── technical.py    ← 7 indicators → (score 0-1, list[IndicatorVote])
-        ├── sentiment.py    ← FinBERT/VADER scoring → score_articles(), compute_sentiment_score()
-        ├── macro.py        ← VIX + 10Y yield + market trend → MacroSignal
-        └── engine.py       ← combines all three → AnalysisResult; call engine.run(ticker)
+        ├── technical.py        ← 7 indicators → (score 0-1, list[IndicatorVote])
+        ├── sentiment.py        ← FinBERT/VADER + Thai translation via deep_translator
+        ├── macro.py            ← US (VIX/10Y/SPY) or Thai (SETV/TH10Y/SETI) branch
+        └── engine.py           ← combines all three → AnalysisResult; call engine.run(ticker)
 ```
 
 ## Signal engine weights
@@ -118,7 +123,7 @@ Full plan in `v2_plan.md`. Summary:
 - Thai macro: SET index, SETV, Thai 10Y yield, foreign net flow
 - Frontend: Thai quick-picks tab, SET market badge, THB currency display
 
-**Implementation order: efficiency fixes first, then V2.**
+**V2 implemented. ✅ Efficiency fixes were done first.**
 
 ## Running the full stack (Phase 3)
 ```bash

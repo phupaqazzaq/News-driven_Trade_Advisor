@@ -103,7 +103,49 @@ def fetch_seeking_alpha(ticker: str) -> list[dict]:
     return _fetch_rss(url, "Seeking Alpha", max_items=8)
 
 
-def fetch_all(ticker: str) -> list[dict]:
+def _dedup_and_sort(articles: list[dict]) -> list[dict]:
+    seen: set[str] = set()
+    unique: list[dict] = []
+    for a in articles:
+        key = a["headline"].lower().strip()[:70]
+        if key and key not in seen:
+            seen.add(key)
+            unique.append(a)
+    return sorted(unique, key=lambda a: a.get("hours_ago", 9999))
+
+
+def _fetch_thai_news(ticker: str) -> list[dict]:
+    from .thai_news.settrade import fetch_settrade
+    from .thai_news.set_official import fetch_set_official
+    from .thai_news.thai_media import fetch_thai_media
+
+    base = ticker.replace(".BK", "")
+    articles: list[dict] = []
+    fetchers = [fetch_settrade, fetch_set_official, fetch_thai_media]
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        futures = [executor.submit(f, ticker) for f in fetchers]
+        for future in as_completed(futures):
+            try:
+                articles += future.result()
+            except Exception:
+                pass
+
+    # English Google News for broader context
+    google_url = (
+        f"https://news.google.com/rss/search?q={base}+Thailand+stock"
+        "&hl=en-US&gl=TH&ceid=TH:en"
+    )
+    for a in _fetch_rss(google_url, "Google News"):
+        a.setdefault("lang", "en")
+        articles.append(a)
+
+    return _dedup_and_sort(articles)
+
+
+def fetch_all(ticker: str, market: str = "US") -> list[dict]:
+    if market == "TH":
+        return _fetch_thai_news(ticker)
+
     articles: list[dict] = []
     fetchers = [fetch_yahoo_rss, fetch_google_news, fetch_seeking_alpha]
     with ThreadPoolExecutor(max_workers=3) as executor:
@@ -114,14 +156,4 @@ def fetch_all(ticker: str) -> list[dict]:
             except Exception:
                 pass
 
-    # Deduplicate by normalized headline prefix
-    seen: set[str] = set()
-    unique: list[dict] = []
-    for a in articles:
-        key = a["headline"].lower().strip()[:70]
-        if key and key not in seen:
-            seen.add(key)
-            unique.append(a)
-
-    # Sort newest first
-    return sorted(unique, key=lambda a: a.get("hours_ago", 9999))
+    return _dedup_and_sort(articles)

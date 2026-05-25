@@ -11,7 +11,7 @@ FROM python:3.12-slim
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc libpq-dev libcurl4 ca-certificates \
+    gcc libpq-dev libcurl4 ca-certificates libxml2-dev libxslt1-dev \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .

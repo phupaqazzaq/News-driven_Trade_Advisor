@@ -4,6 +4,9 @@ Primary: FinBERT (finance-tuned BERT) — requires: pip install transformers tor
 Fallback: VADER — lightweight, no extra download needed
 """
 from __future__ import annotations
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+_translation_cache: dict[str, str] = {}
 
 _finbert_loaded: bool = False
 _tokenizer = None
@@ -97,12 +100,39 @@ def _impact_weight(hours: float, confidence: float) -> str:
     return "LOW"
 
 
+def translate_if_needed(text: str, lang: str) -> str:
+    """Translate Thai text to English for FinBERT scoring. Returns original on failure."""
+    if lang != "th" or not text.strip():
+        return text
+    if text in _translation_cache:
+        return _translation_cache[text]
+    try:
+        from deep_translator import GoogleTranslator
+        translated = GoogleTranslator(source="th", target="en").translate(text)
+        result = translated or text
+        _translation_cache[text] = result
+        return result
+    except Exception:
+        return text
+
+
 def score_articles(articles: list[dict]) -> list[dict]:
     """Add sentiment, confidence, impact_weight to each article dict."""
     if not articles:
         return articles
 
+    # Translate Thai headlines to English (up to 10, in parallel)
+    thai_indices = [i for i, a in enumerate(articles) if a.get("lang") == "th"][:10]
     headlines = [a.get("headline", "") for a in articles]
+    if thai_indices:
+        with ThreadPoolExecutor(max_workers=min(len(thai_indices), 4)) as executor:
+            futures = {executor.submit(translate_if_needed, headlines[i], "th"): i for i in thai_indices}
+            for future in as_completed(futures):
+                i = futures[future]
+                try:
+                    headlines[i] = future.result()
+                except Exception:
+                    pass
 
     if _load_finbert():
         try:
@@ -121,8 +151,8 @@ def score_articles(articles: list[dict]) -> list[dict]:
         except Exception:
             pass
 
-    for a in articles:
-        sentiment, confidence = _score_vader(a.get("headline", ""))
+    for i, a in enumerate(articles):
+        sentiment, confidence = _score_vader(headlines[i])
         a["sentiment"] = sentiment
         a["confidence"] = round(confidence, 3)
         a["impact_weight"] = _impact_weight(a.get("hours_ago", 999), confidence)

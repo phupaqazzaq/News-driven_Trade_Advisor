@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect } from 'react'
 
-const SUGGESTIONS = ['SPY', 'QQQ', 'AAPL', 'TSLA', 'NVDA', 'BTC-USD', 'AMZN', 'MSFT']
+const US_PICKS = ['SPY', 'QQQ', 'AAPL', 'TSLA', 'NVDA', 'BTC-USD', 'AMZN', 'MSFT']
+const TH_PICKS = ['PTT', 'KBANK', 'ADVANC', 'AOT', 'CPALL', 'SCB', 'GULF', 'DELTA']
 
 export default function TickerSearch({ onAnalyze, loading }) {
   const [value, setValue] = useState('')
+  const [tab, setTab] = useState('US')
   const inputRef = useRef(null)
 
   useEffect(() => { inputRef.current?.focus() }, [])
@@ -13,6 +15,8 @@ export default function TickerSearch({ onAnalyze, loading }) {
     if (t) onAnalyze(t)
   }
 
+  const picks = tab === 'TH' ? TH_PICKS : US_PICKS
+
   return (
     <div className="w-full max-w-2xl mx-auto">
       <div className="flex gap-2">
@@ -21,7 +25,9 @@ export default function TickerSearch({ onAnalyze, loading }) {
           value={value}
           onChange={e => setValue(e.target.value.toUpperCase())}
           onKeyDown={e => e.key === 'Enter' && submit()}
-          placeholder="Enter ticker symbol (e.g. SPY, AAPL, BTC-USD)"
+          placeholder={tab === 'TH'
+            ? 'Enter SET ticker (e.g. KBANK, PTT, ADVANC)'
+            : 'Enter ticker symbol (e.g. SPY, AAPL, BTC-USD)'}
           disabled={loading}
           className="flex-1 bg-slate-800 border border-slate-600 rounded-lg px-4 py-3
                      text-white placeholder-slate-500 text-lg font-mono
@@ -38,9 +44,23 @@ export default function TickerSearch({ onAnalyze, loading }) {
           {loading ? 'Analyzing…' : 'Analyze'}
         </button>
       </div>
-      <div className="flex gap-2 mt-3 flex-wrap">
-        <span className="text-xs text-slate-500">Try:</span>
-        {SUGGESTIONS.map(s => (
+
+      {/* Market tabs */}
+      <div className="flex items-center gap-1 mt-3">
+        {['US', 'TH'].map(t => (
+          <button
+            key={t}
+            onClick={() => setTab(t)}
+            className={`text-xs px-2.5 py-1 rounded font-medium transition-colors border
+              ${tab === t
+                ? 'bg-blue-600/20 border-blue-500 text-blue-300'
+                : 'bg-slate-800 border-slate-700 text-slate-500 hover:text-slate-300'}`}
+          >
+            {t === 'TH' ? '🇹🇭 Thai SET' : '🇺🇸 US'}
+          </button>
+        ))}
+        <span className="text-xs text-slate-600 ml-2">Try:</span>
+        {picks.map(s => (
           <button
             key={s}
             onClick={() => { setValue(s); onAnalyze(s) }}

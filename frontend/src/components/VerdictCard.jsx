@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { addToWatchlist, removeFromWatchlist } from '../api'
+import MarketBadge from './MarketBadge'
 
 const VERDICT_STYLES = {
   'BUY':         { border: 'border-emerald-500', bg: 'bg-emerald-500/10', text: 'text-emerald-400', icon: '↑' },
@@ -32,8 +33,9 @@ export default function VerdictCard({ result, onWatchlistChange }) {
   const [wlLoading, setWlLoading] = useState(false)
 
   const style = VERDICT_STYLES[result.verdict] ?? VERDICT_STYLES['WAIT']
+  const currencySymbol = result.currency === 'THB' ? '฿' : result.currency ?? '$'
   const price = result.current_price
-    ? `${result.currency} ${Number(result.current_price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    ? `${currencySymbol}${Number(result.current_price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     : null
 
   const toggleWatchlist = async () => {
@@ -57,8 +59,9 @@ export default function VerdictCard({ result, onWatchlistChange }) {
 
         {/* Left: ticker info + verdict */}
         <div className="flex-1">
-          <div className="flex items-baseline gap-3 mb-1">
+          <div className="flex items-baseline gap-3 mb-1 flex-wrap">
             <span className="text-3xl font-bold font-mono text-white">{result.ticker}</span>
+            <MarketBadge market={result.market} />
             {price && <span className="text-slate-400 text-sm">{price}</span>}
             {result.cached && (
               <span className="text-xs text-slate-500 bg-slate-800 px-2 py-0.5 rounded">cached</span>

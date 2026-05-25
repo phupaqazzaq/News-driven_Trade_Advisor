@@ -41,11 +41,15 @@ def _set_cached(ticker: str, data: dict) -> None:
 def _result_to_dict(r: AnalysisResult, cached: bool = False) -> dict:
     return {
         "ticker": r.ticker,
+        "ticker_input": r.ticker_input,
+        "ticker_resolved": r.ticker,
+        "market": r.market,
+        "exchange": "SET" if r.market == "TH" else r.info.get("exchange", ""),
         "analyzed_at": datetime.now(timezone.utc).isoformat(),
         "cached": cached,
         "name": r.info.get("name", r.ticker),
         "sector": r.info.get("sector", ""),
-        "currency": r.info.get("currency", "USD"),
+        "currency": r.info.get("currency", "THB" if r.market == "TH" else "USD"),
         "current_price": r.info.get("current_price"),
         "verdict": r.verdict,
         "verdict_color": r.verdict_color,
@@ -158,7 +162,9 @@ async def analyze(
     Returns BUY / WAIT / SELL verdict with technical indicators, news references, and macro data.
     Results are cached for 5 minutes. Pass `?force=true` to bypass cache.
     """
-    ticker = ticker.upper().strip()
+    from backend.data.set_tickers import normalize_ticker
+    ticker_input = ticker.upper().strip()
+    ticker, market = normalize_ticker(ticker_input)
 
     if not force:
         cached = _get_cached(ticker)
@@ -167,7 +173,7 @@ async def analyze(
             return cached
 
     try:
-        result: AnalysisResult = await asyncio.to_thread(_analyze, ticker)
+        result: AnalysisResult = await asyncio.to_thread(_analyze, ticker_input)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     except Exception as exc:
@@ -240,6 +246,12 @@ def history_full(
     return results
 
 
+@app.get("/markets", tags=["analysis"])
+def markets() -> list[str]:
+    """Return supported market codes."""
+    return ["US", "TH"]
+
+
 @app.get("/news/{ticker}", tags=["news"])
 async def news(ticker: str) -> dict[str, Any]:
     """
@@ -248,10 +260,12 @@ async def news(ticker: str) -> dict[str, Any]:
     """
     from backend.data.news import fetch_all
     from backend.analyzer.sentiment import score_articles
+    from backend.data.set_tickers import normalize_ticker
 
-    ticker = ticker.upper().strip()
+    ticker_input = ticker.upper().strip()
+    ticker, market = normalize_ticker(ticker_input)
     try:
-        articles = await asyncio.to_thread(fetch_all, ticker)
+        articles = await asyncio.to_thread(fetch_all, ticker, market)
         articles = await asyncio.to_thread(score_articles, articles)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
