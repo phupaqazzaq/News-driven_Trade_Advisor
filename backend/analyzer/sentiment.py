@@ -52,6 +52,19 @@ def _score_finbert(text: str) -> tuple[str, float]:
     return _label_map[idx], float(probs[idx])
 
 
+def _score_finbert_batch(texts: list[str]) -> list[tuple[str, float]]:
+    import torch
+    inputs = _tokenizer(texts, return_tensors="pt", truncation=True, max_length=512, padding=True)
+    with torch.no_grad():
+        logits = _model(**inputs).logits
+    probs = torch.softmax(logits, dim=-1)
+    results = []
+    for i in range(len(texts)):
+        idx = int(probs[i].argmax().item())
+        results.append((_label_map[idx], float(probs[i][idx])))
+    return results
+
+
 def _score_vader(text: str) -> tuple[str, float]:
     vader = _load_vader()
     if vader is None:
@@ -86,8 +99,30 @@ def _impact_weight(hours: float, confidence: float) -> str:
 
 def score_articles(articles: list[dict]) -> list[dict]:
     """Add sentiment, confidence, impact_weight to each article dict."""
+    if not articles:
+        return articles
+
+    headlines = [a.get("headline", "") for a in articles]
+
+    if _load_finbert():
+        try:
+            non_empty = [(i, h) for i, h in enumerate(headlines) if h.strip()]
+            scored_map: dict[int, tuple[str, float]] = {}
+            if non_empty:
+                indices, texts = zip(*non_empty)
+                batch = _score_finbert_batch(list(texts))
+                scored_map = dict(zip(indices, batch))
+            for i, a in enumerate(articles):
+                sentiment, confidence = scored_map.get(i, ("neutral", 0.5))
+                a["sentiment"] = sentiment
+                a["confidence"] = round(confidence, 3)
+                a["impact_weight"] = _impact_weight(a.get("hours_ago", 999), confidence)
+            return articles
+        except Exception:
+            pass
+
     for a in articles:
-        sentiment, confidence = score_headline(a.get("headline", ""))
+        sentiment, confidence = _score_vader(a.get("headline", ""))
         a["sentiment"] = sentiment
         a["confidence"] = round(confidence, 3)
         a["impact_weight"] = _impact_weight(a.get("hours_ago", 999), confidence)

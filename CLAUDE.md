@@ -28,7 +28,9 @@ python3 -m uvicorn backend.main:app --port 8000 --reload
 ```
 idwbp/
 ├── CLAUDE.md               ← you are here
-├── PLAN.md                 ← full project roadmap (4 phases)
+├── PLAN.md                 ← original V1 roadmap (4 phases, all done)
+├── v2_plan.md              ← Thai market support plan (6 phases, not started)
+├── inefficient-part.md     ← pipeline bottleneck analysis + fix guide
 ├── run.py                  ← CLI entry point; also handles all rich terminal display
 ├── requirements.txt
 └── backend/
@@ -91,10 +93,32 @@ class MacroSignal:
 ```
 
 ## What's built vs what's next
+
+### V1 — Complete ✅
 - **Phase 1 ✅** — Full CLI: data fetching, 7 technical indicators, multi-source news, FinBERT sentiment, macro analysis, rich terminal output with cited references table
 - **Phase 2 ✅** — FastAPI backend (`backend/main.py`), SQLite DB (`backend/db/`), APScheduler hourly refresh (`backend/scheduler.py`)
 - **Phase 3 ✅** — React + TailwindCSS frontend (`frontend/`): VerdictCard, PriceChart (Recharts), IndicatorPanel, KeyDrivers, NewsReferences (filterable), WatchlistPanel drawer
 - **Phase 4 ✅** — Email alerts on verdict change, PostgreSQL support, Dockerfile (multi-stage), docker-compose, Railway deploy config
+
+### Next — Efficiency fixes (do this before V2)
+The pipeline is fully sequential. Independent steps wait in line unnecessarily.
+Three bottlenecks documented in `inefficient-part.md`:
+1. News sources fetched one by one → parallelize with `ThreadPoolExecutor`
+2. FinBERT called per article → batch all headlines into one forward pass
+3. Engine steps chained sequentially → run `fetch_all` + `macro` + `get_ohlcv` in parallel
+
+**All four efficiency fixes implemented. ✅**
+
+### V2 — Thai market support (planned, not started)
+Full plan in `v2_plan.md`. Summary:
+- SET ticker auto-detection and normalization (`ADVANC` → `ADVANC.BK`)
+- Settrade news source (RSS first, HTTP scrape fallback)
+- Additional Thai news: SET official, Kaohoon, Bangkok Post, Thansettakij
+- Thai headline translation → English before FinBERT scoring
+- Thai macro: SET index, SETV, Thai 10Y yield, foreign net flow
+- Frontend: Thai quick-picks tab, SET market badge, THB currency display
+
+**Implementation order: efficiency fixes first, then V2.**
 
 ## Running the full stack (Phase 3)
 ```bash

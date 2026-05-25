@@ -1,4 +1,5 @@
 import feedparser
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
@@ -104,9 +105,14 @@ def fetch_seeking_alpha(ticker: str) -> list[dict]:
 
 def fetch_all(ticker: str) -> list[dict]:
     articles: list[dict] = []
-    articles += fetch_yahoo_rss(ticker)
-    articles += fetch_google_news(ticker)
-    articles += fetch_seeking_alpha(ticker)
+    fetchers = [fetch_yahoo_rss, fetch_google_news, fetch_seeking_alpha]
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        futures = [executor.submit(f, ticker) for f in fetchers]
+        for future in as_completed(futures):
+            try:
+                articles += future.result()
+            except Exception:
+                pass
 
     # Deduplicate by normalized headline prefix
     seen: set[str] = set()

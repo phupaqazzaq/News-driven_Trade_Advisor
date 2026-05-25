@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 from ..data.fetcher import get_ohlcv, get_info
@@ -56,13 +57,19 @@ def _suggested_action(verdict: str, tech_votes: list[IndicatorVote], articles: l
 def run(ticker: str) -> AnalysisResult:
     ticker = ticker.upper().strip()
 
-    info = get_info(ticker)
-    df = get_ohlcv(ticker)
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        f_info = executor.submit(get_info, ticker)
+        f_ohlcv = executor.submit(get_ohlcv, ticker)
+        f_articles = executor.submit(fetch_all, ticker)
+        f_macro = executor.submit(_macro_analyze, ticker)
+        info = f_info.result()
+        df = f_ohlcv.result()
+        articles = f_articles.result()
+        macro = f_macro.result()
+
     tech_score, tech_votes = _tech_analyze(df)
-    articles = fetch_all(ticker)
     articles = score_articles(articles)
     sent_score = compute_sentiment_score(articles)
-    macro = _macro_analyze(ticker)
 
     composite = (
         tech_score * WEIGHTS["technical"]
