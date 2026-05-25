@@ -29,8 +29,9 @@ python3 -m uvicorn backend.main:app --port 8000 --reload
 idwbp/
 ├── CLAUDE.md               ← you are here
 ├── PLAN.md                 ← original V1 roadmap (4 phases, all done)
-├── v2_plan.md              ← Thai market support plan (6 phases, not started)
-├── inefficient-part.md     ← pipeline bottleneck analysis + fix guide
+├── v2_plan.md              ← Thai market support plan (6 phases, all done)
+├── v3_plan.md              ← Daily rankings + analyst intelligence plan (6 phases, not started)
+├── inefficient-part.md     ← pipeline bottleneck analysis (all 4 fixes implemented)
 ├── run.py                  ← CLI entry point; also handles all rich terminal display
 ├── requirements.txt
 └── backend/
@@ -59,11 +60,20 @@ idwbp/
 Verdict thresholds: `>= 0.62` → BUY, `>= 0.42` → WAIT, `< 0.42` → SELL/AVOID
 
 ## News sources (fetch_all in news.py)
+
+**US tickers:** fetched in parallel via `ThreadPoolExecutor`
 1. Yahoo Finance RSS + yfinance news API
 2. Google News RSS (ticker + "stock market" search)
 3. Seeking Alpha RSS
 
-Each article gets: `sentiment`, `confidence`, `impact_weight` (HIGH/MEDIUM/LOW), `hours_ago`, `url`.
+**Thai tickers (market == "TH"):** fetched in parallel
+1. Settrade — RSS first, Next.js scrape fallback
+2. SET Official — SET.or.th announcements RSS
+3. Thai media — Kaohoon, Bangkok Post, Thansettakij, Bangkokbiznews RSS
+4. Google News (ticker + "Thailand stock") for English context
+
+Each article gets: `sentiment`, `confidence`, `impact_weight` (HIGH/MEDIUM/LOW), `hours_ago`, `url`, `lang` ("en" or "th").
+Thai (`lang="th"`) headlines are translated to English via `deep_translator` before FinBERT scoring.
 
 Impact weight logic: HIGH = under 6h old AND confidence > 80%; MEDIUM = under 24h AND > 65%; else LOW.
 
@@ -79,7 +89,10 @@ Impact weight logic: HIGH = under 6h old AND confidence > 80%; MEDIUM = under 24
 # engine.py
 @dataclass
 class AnalysisResult:
-    ticker, info, verdict, verdict_color, composite_score, confidence_pct,
+    ticker: str           # resolved ticker (e.g. ADVANC.BK)
+    ticker_input: str     # what the user typed (e.g. ADVANC)
+    market: str           # "US" | "TH"
+    info, verdict, verdict_color, composite_score, confidence_pct,
     tech_score, tech_votes, sentiment_score, articles, macro, suggested_action
 
 # technical.py
@@ -105,25 +118,34 @@ class MacroSignal:
 - **Phase 3 ✅** — React + TailwindCSS frontend (`frontend/`): VerdictCard, PriceChart (Recharts), IndicatorPanel, KeyDrivers, NewsReferences (filterable), WatchlistPanel drawer
 - **Phase 4 ✅** — Email alerts on verdict change, PostgreSQL support, Dockerfile (multi-stage), docker-compose, Railway deploy config
 
-### Next — Efficiency fixes (do this before V2)
-The pipeline is fully sequential. Independent steps wait in line unnecessarily.
-Three bottlenecks documented in `inefficient-part.md`:
-1. News sources fetched one by one → parallelize with `ThreadPoolExecutor`
-2. FinBERT called per article → batch all headlines into one forward pass
-3. Engine steps chained sequentially → run `fetch_all` + `macro` + `get_ohlcv` in parallel
+### Efficiency fixes — Complete ✅
+All 4 bottlenecks from `inefficient-part.md` parallelised with `ThreadPoolExecutor`:
+1. News sources fetched in parallel (~6s → ~2s)
+2. FinBERT batched across all headlines in one forward pass (~10s → ~1-2s)
+3. Engine steps (`get_info`, `get_ohlcv`, `fetch_all`, `macro`) run concurrently (~20-30s → ~5-7s)
+4. Watchlist scheduler refreshes all tickers in parallel (W×25s → ~25s flat)
 
-**All four efficiency fixes implemented. ✅**
+### V2 — Thai market (SET) support — Complete ✅
+Full details in `v2_plan.md`. What was built:
+- `set_tickers.py` — SET50 list, `detect_market()`, `normalize_ticker()` (auto-appends `.BK`)
+- `thai_news/` — Settrade, SET Official, Kaohoon/BangkokPost/Thansettakij fetchers
+- Thai headline translation via `deep_translator` before FinBERT scoring
+- Thai macro branch: SETV + Thai 10Y yield + SETI index trend
+- `AnalysisResult` gains `market` and `ticker_input` fields
+- API exposes `market`, `exchange`, `currency`, `ticker_resolved` in `/analyze` response
+- New `GET /markets` endpoint
+- Frontend: 🇹🇭 Thai SET / 🇺🇸 US tabs in TickerSearch, MarketBadge chip on VerdictCard, ฿ for THB
 
-### V2 — Thai market support (planned, not started)
-Full plan in `v2_plan.md`. Summary:
-- SET ticker auto-detection and normalization (`ADVANC` → `ADVANC.BK`)
-- Settrade news source (RSS first, HTTP scrape fallback)
-- Additional Thai news: SET official, Kaohoon, Bangkok Post, Thansettakij
-- Thai headline translation → English before FinBERT scoring
-- Thai macro: SET index, SETV, Thai 10Y yield, foreign net flow
-- Frontend: Thai quick-picks tab, SET market badge, THB currency display
+### V3 — Daily rankings + analyst intelligence — Next
+Full plan in `v3_plan.md`. Summary:
+- Daily leaderboard of ~50 US stocks and SET50 Thai stocks, ranked by composite signal score
+- Analyst consensus panel (Innovestx-style): Buy/Hold/Sell rating from N analysts, 12-month price target, upside %, growth estimates
+- Data source: yfinance `.info` fields (no new deps needed)
+- New DB table: `daily_rankings`; new scheduler job at 06:00 UTC
+- New API: `GET /rankings?market=US|TH`, `GET /analyst/{ticker}`
+- New frontend: RankingsPage (leaderboard), AnalystPanel component, RankBadge chip
 
-**V2 implemented. ✅ Efficiency fixes were done first.**
+**V3 not yet started.**
 
 ## Running the full stack (Phase 3)
 ```bash
@@ -144,8 +166,9 @@ frontend/src/
 ├── api.js                      # All axios calls (analyze, chart, watchlist, history)
 ├── index.css                   # Tailwind base + dark scrollbar
 └── components/
-    ├── TickerSearch.jsx         # Input + quick-pick suggestions
-    ├── VerdictCard.jsx          # Big BUY/WAIT/SELL badge + score bars + watchlist button
+    ├── TickerSearch.jsx         # Input + 🇺🇸 US / 🇹🇭 Thai SET tabs with market quick-picks
+    ├── VerdictCard.jsx          # BUY/WAIT/SELL badge + score bars + MarketBadge + watchlist
+    ├── MarketBadge.jsx          # Small 🇹🇭 SET / 🇺🇸 US chip shown on VerdictCard
     ├── PriceChart.jsx           # Recharts chart with close/SMA50/SMA200, period selector
     ├── IndicatorPanel.jsx       # 7 indicator votes with colored dots
     ├── KeyDrivers.jsx           # Top 5 articles with sentiment/impact badges + links
@@ -216,6 +239,7 @@ An HTML alert fires whenever a watchlist ticker's verdict changes (WAIT→BUY, B
 | Method | Path | Description |
 |---|---|---|
 | GET | `/health` | Health check — returns `{"status":"ok","version":"2.0.0"}` |
+| GET | `/markets` | Returns `["US","TH"]` — supported market codes |
 | GET | `/analyze/{ticker}` | Full analysis — cached 5 min, `?force=true` to bypass |
 | GET | `/history/{ticker}` | Past signals (summary), `?limit=20` |
 | GET | `/history/{ticker}/full` | Past signals with full article list, `?limit=5` |
@@ -225,12 +249,18 @@ An HTML alert fires whenever a watchlist ticker's verdict changes (WAIT→BUY, B
 | DELETE | `/watchlist/{ticker}` | Remove ticker from watchlist |
 | GET | `/chart/{ticker}` | OHLCV + SMA50/SMA200, `?period=1mo\|3mo\|6mo\|1y\|2y` |
 
+`/analyze/{ticker}` response now includes: `market`, `exchange`, `currency`, `ticker_resolved`, `ticker_input`.
+
 Interactive docs at **http://localhost:8000/docs** when server is running.
 
 `/` and all unmatched routes serve the React SPA (`frontend/dist/index.html`).
 
 ## DB location
 `backend/db/signals.db` — SQLite, two tables: `signals`, `watchlist`
+
+## Dependencies added in V2
+- `deep_translator>=1.11.4` — Thai → English translation before FinBERT
+- `beautifulsoup4>=4.12.0` + `lxml>=5.0.0` — Settrade HTML scrape fallback
 
 ## Conventions
 - All backend modules use relative imports (`from ..data.fetcher import ...`)
