@@ -11,7 +11,7 @@ export default defineConfig({
       '/news':     'http://localhost:8000',
       '/watchlist':'http://localhost:8000',
       '/chart':    'http://localhost:8000',
-      '/rankings': 'http://localhost:8000',
+      '/rankings': { target: 'http://localhost:8000', changeOrigin: true },
       '/analyst':  'http://localhost:8000',
       '/markets':  'http://localhost:8000',
     },

@@ -11,7 +11,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func
@@ -468,6 +468,19 @@ def get_ticker_rank_history(
         }
         for r in rows
     ]
+
+
+@app.post("/rankings/run", tags=["rankings"])
+def trigger_rankings(
+    market: str = Query("ALL", description="US | TH | ALL"),
+    background_tasks: BackgroundTasks = BackgroundTasks(),
+) -> dict[str, str]:
+    """Trigger a ranking run in the background. Returns immediately; results available in ~35–60s."""
+    from backend.ranking import run_universe_rankings
+    markets = ["US", "TH"] if market.upper() == "ALL" else [market.upper()]
+    for m in markets:
+        background_tasks.add_task(run_universe_rankings, m)
+    return {"message": f"Rankings run started for {', '.join(markets)}. Refresh in ~60 seconds."}
 
 
 @app.get("/analyst/{ticker}", tags=["analyst"])

@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { getRankings } from '../api'
+import { useState, useEffect, useRef } from 'react'
+import { getRankings, triggerRankingsRun } from '../api'
 
 const VERDICT_COLOR = {
   'BUY':          'text-emerald-400',
@@ -34,6 +34,9 @@ export default function RankingsPage({ onSelectTicker }) {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [running, setRunning] = useState(false)   // job triggered, waiting
+  const [countdown, setCountdown] = useState(0)
+  const countdownRef = useRef(null)
 
   const load = async (m) => {
     setLoading(true)
@@ -56,6 +59,31 @@ export default function RankingsPage({ onSelectTicker }) {
     setData(null)
   }
 
+  const triggerRun = async () => {
+    setRunning(true)
+    setCountdown(75)
+    try {
+      await triggerRankingsRun('ALL')
+    } catch {
+      // fire-and-forget — backend accepts it regardless
+    }
+    // Count down, then reload
+    clearInterval(countdownRef.current)
+    countdownRef.current = setInterval(() => {
+      setCountdown(c => {
+        if (c <= 1) {
+          clearInterval(countdownRef.current)
+          setRunning(false)
+          load(market)
+          return 0
+        }
+        return c - 1
+      })
+    }, 1000)
+  }
+
+  useEffect(() => () => clearInterval(countdownRef.current), [])
+
   const isEmpty = !loading && !error && data && data.rankings.length === 0
 
   return (
@@ -64,32 +92,56 @@ export default function RankingsPage({ onSelectTicker }) {
       <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
         <div>
           <h2 className="text-xl font-bold text-white">Daily Rankings</h2>
-          {data?.analyzed_at && (
+          {data?.analyzed_at && !isEmpty && (
             <p className="text-xs text-slate-500 mt-0.5">
               {data.hours_ago != null && data.hours_ago < 24
                 ? `Updated ${data.hours_ago}h ago`
-                : data.hours_ago != null && data.hours_ago >= 24
-                ? `⚠ Rankings may be stale (${Math.round(data.hours_ago)}h ago — scheduler may not have run yet)`
-                : 'Updated recently'}
+                : `⚠ Stale — last run ${Math.round(data.hours_ago)}h ago`}
             </p>
           )}
         </div>
-        {/* Market tabs */}
-        <div className="flex rounded-lg overflow-hidden border border-slate-700 text-sm">
-          {['US', 'TH'].map(m => (
-            <button
-              key={m}
-              onClick={() => switchMarket(m)}
-              className={`px-4 py-1.5 font-medium transition-colors
-                ${market === m
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-slate-800 text-slate-400 hover:text-white'}`}
-            >
-              {m === 'US' ? '🇺🇸 US' : '🇹🇭 Thai SET'}
-            </button>
-          ))}
+
+        <div className="flex items-center gap-2">
+          {/* Run now button */}
+          <button
+            onClick={triggerRun}
+            disabled={running}
+            className={`text-sm px-3 py-1.5 rounded-lg border transition-colors flex items-center gap-1.5
+              ${running
+                ? 'border-slate-700 text-slate-600 cursor-not-allowed'
+                : 'border-slate-600 text-slate-400 hover:border-blue-500 hover:text-blue-400'}`}
+          >
+            {running ? (
+              <>
+                <span className="w-3 h-3 border border-slate-600 border-t-blue-400 rounded-full animate-spin" />
+                Computing… {countdown}s
+              </>
+            ) : '⟳ Run now'}
+          </button>
+
+          {/* Market tabs */}
+          <div className="flex rounded-lg overflow-hidden border border-slate-700 text-sm">
+            {['US', 'TH'].map(m => (
+              <button
+                key={m}
+                onClick={() => switchMarket(m)}
+                className={`px-4 py-1.5 font-medium transition-colors
+                  ${market === m
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-slate-800 text-slate-400 hover:text-white'}`}
+              >
+                {m === 'US' ? '🇺🇸 US' : '🇹🇭 Thai SET'}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
+
+      {running && (
+        <div className="mb-4 px-4 py-3 rounded-xl border border-blue-500/30 bg-blue-500/10 text-blue-300 text-sm">
+          Running full signal analysis on all tickers — this takes ~60 seconds. Page will refresh automatically.
+        </div>
+      )}
 
       {error && (
         <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-5 text-red-400 text-center">
@@ -97,11 +149,11 @@ export default function RankingsPage({ onSelectTicker }) {
         </div>
       )}
 
-      {isEmpty && (
+      {isEmpty && !running && (
         <div className="text-center py-16 text-slate-500">
           <p className="text-4xl mb-3">📊</p>
-          <p className="text-lg">No rankings yet</p>
-          <p className="text-sm mt-1">Rankings populate daily at 11:00 UTC. Run manually via the API if needed.</p>
+          <p className="text-lg mb-1">No rankings yet</p>
+          <p className="text-sm">Rankings run daily at 11:00 UTC. Hit <strong className="text-slate-400">⟳ Run now</strong> to compute them immediately.</p>
         </div>
       )}
 
@@ -112,7 +164,6 @@ export default function RankingsPage({ onSelectTicker }) {
               <tr className="bg-slate-800 text-slate-400 text-xs uppercase tracking-wider">
                 <th className="px-4 py-3 text-left w-10">#</th>
                 <th className="px-4 py-3 text-left">Ticker</th>
-                <th className="px-4 py-3 text-left hidden md:table-cell">Name</th>
                 <th className="px-4 py-3 text-left">Signal</th>
                 <th className="px-4 py-3 text-right">Score</th>
                 <th className="px-4 py-3 text-right">Change</th>
@@ -129,7 +180,6 @@ export default function RankingsPage({ onSelectTicker }) {
                     >
                       <td className="px-4 py-3 text-slate-500 font-mono">{row.rank}</td>
                       <td className="px-4 py-3 font-mono font-semibold text-white">{row.ticker}</td>
-                      <td className="px-4 py-3 text-slate-400 hidden md:table-cell">—</td>
                       <td className={`px-4 py-3 font-semibold ${VERDICT_COLOR[row.verdict] ?? 'text-slate-300'}`}>
                         {row.verdict}
                       </td>

@@ -21,6 +21,9 @@ export const removeFromWatchlist = (ticker) =>
 export const getRankings = (market = 'US', limit = 50) =>
   axios.get(`/rankings?market=${market}&limit=${limit}`).then(r => r.data)
 
+export const triggerRankingsRun = (market = 'ALL') =>
+  axios.post(`/rankings/run?market=${market}`).then(r => r.data)
+
 export const getTickerRank = (ticker, limit = 1) =>
   axios.get(`/rankings/${ticker.toUpperCase()}?limit=${limit}`).then(r => r.data)
 
