@@ -151,9 +151,11 @@ export default function App() {
             />
 
             {/* Analyst panel — shown when coverage exists */}
-            {result.analyst?.analyst_count > 0 && (
-              <AnalystPanel analyst={result.analyst} currency={result.currency} />
-            )}
+            <AnalystPanel
+              analyst={result.analyst}
+              currency={result.currency}
+              quoteType={result.quote_type}
+            />
 
             {/* Two-column grid */}
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">

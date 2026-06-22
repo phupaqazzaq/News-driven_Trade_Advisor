@@ -68,6 +68,7 @@ def _result_to_dict(r: AnalysisResult, cached: bool = False) -> dict:
         "name": r.info.get("name", r.ticker),
         "sector": r.info.get("sector", ""),
         "currency": r.info.get("currency", "THB" if r.market == "TH" else "USD"),
+        "quote_type": r.info.get("quote_type", "EQUITY"),
         "current_price": r.info.get("current_price"),
         "verdict": r.verdict,
         "verdict_color": r.verdict_color,

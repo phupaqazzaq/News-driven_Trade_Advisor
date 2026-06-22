@@ -21,6 +21,7 @@ def get_info(ticker: str) -> dict:
             "name": info.get("longName") or info.get("shortName", ticker),
             "sector": info.get("sector", ""),
             "currency": info.get("currency", "USD"),
+            "quote_type": info.get("quoteType", "EQUITY"),
             "current_price": (
                 info.get("regularMarketPrice")
                 or info.get("currentPrice")
@@ -28,7 +29,7 @@ def get_info(ticker: str) -> dict:
             ),
         }
     except Exception:
-        return {"name": ticker, "sector": "", "currency": "USD", "current_price": None}
+        return {"name": ticker, "sector": "", "currency": "USD", "quote_type": "EQUITY", "current_price": None}
 
 
 def get_analyst_info(ticker: str) -> dict:
