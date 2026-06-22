@@ -1,8 +1,9 @@
-"""Hourly background refresh of all watchlist tickers with verdict-change alerts."""
+"""Hourly watchlist refresh + daily 11:00 UTC universe ranking job."""
 import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.interval import IntervalTrigger
+from apscheduler.triggers.cron import CronTrigger
 
 _scheduler = BackgroundScheduler(timezone="UTC")
 
@@ -91,6 +92,16 @@ def _refresh_watchlist() -> None:
                 print(f"[scheduler] failed to refresh {ticker}: {exc}")
 
 
+def _run_all_rankings() -> None:
+    from backend.ranking import run_universe_rankings
+    for market in ("US", "TH"):
+        try:
+            n = run_universe_rankings(market)
+            print(f"[scheduler] rankings {market} → {n} tickers ranked")
+        except Exception as exc:
+            print(f"[scheduler] rankings {market} failed: {exc}")
+
+
 def start() -> None:
     _scheduler.add_job(
         _refresh_watchlist,
@@ -98,8 +109,14 @@ def start() -> None:
         id="watchlist_refresh",
         replace_existing=True,
     )
+    _scheduler.add_job(
+        _run_all_rankings,
+        CronTrigger(hour=11, timezone="UTC"),
+        id="daily_rankings",
+        replace_existing=True,
+    )
     _scheduler.start()
-    print("[scheduler] started — watchlist refresh every 1 hour")
+    print("[scheduler] started — watchlist refresh every 1 hour, rankings daily at 11:00 UTC")
 
 
 def stop() -> None:

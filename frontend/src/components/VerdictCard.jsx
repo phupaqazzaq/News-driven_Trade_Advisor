@@ -1,22 +1,23 @@
 import { useState } from 'react'
 import { addToWatchlist, removeFromWatchlist } from '../api'
 import MarketBadge from './MarketBadge'
+import RankBadge from './RankBadge'
 
 const VERDICT_STYLES = {
-  'BUY':         { border: 'border-emerald-500', bg: 'bg-emerald-500/10', text: 'text-emerald-400', icon: '↑' },
-  'WAIT':        { border: 'border-amber-400',   bg: 'bg-amber-400/10',   text: 'text-amber-400',   icon: '⏳' },
-  'SELL / AVOID':{ border: 'border-red-500',     bg: 'bg-red-500/10',     text: 'text-red-400',     icon: '↓' },
+  'BUY':         { border: 'border-emerald-500', bg: 'bg-emerald-500/10', text: 'text-emerald-400', badge: 'bg-emerald-500/20 border-emerald-500 text-emerald-300', icon: '↑' },
+  'WAIT':        { border: 'border-amber-400',   bg: 'bg-amber-400/10',   text: 'text-amber-400',   badge: 'bg-amber-400/20 border-amber-400 text-amber-300',     icon: '—' },
+  'SELL / AVOID':{ border: 'border-red-500',     bg: 'bg-red-500/10',     text: 'text-red-400',     badge: 'bg-red-500/20 border-red-500 text-red-300',           icon: '↓' },
 }
 
 function ScoreBar({ label, score, color }) {
   const pct = Math.round(score * 100)
   return (
     <div>
-      <div className="flex justify-between text-xs mb-1">
+      <div className="flex justify-between text-xs mb-1.5">
         <span className="text-slate-400">{label}</span>
-        <span className={color}>{pct}%</span>
+        <span className={`font-semibold ${color}`}>{pct}%</span>
       </div>
-      <div className="h-1.5 bg-slate-700 rounded-full overflow-hidden">
+      <div className="h-2 bg-slate-700/80 rounded-full overflow-hidden">
         <div
           className={`h-full rounded-full transition-all duration-700 ${
             score >= 0.62 ? 'bg-emerald-500' : score >= 0.42 ? 'bg-amber-400' : 'bg-red-500'
@@ -28,7 +29,7 @@ function ScoreBar({ label, score, color }) {
   )
 }
 
-export default function VerdictCard({ result, onWatchlistChange }) {
+export default function VerdictCard({ result, onWatchlistChange, rankInfo }) {
   const [watchlisted, setWatchlisted] = useState(false)
   const [wlLoading, setWlLoading] = useState(false)
 
@@ -62,6 +63,7 @@ export default function VerdictCard({ result, onWatchlistChange }) {
           <div className="flex items-baseline gap-3 mb-1 flex-wrap">
             <span className="text-3xl font-bold font-mono text-white">{result.ticker}</span>
             <MarketBadge market={result.market} />
+            {rankInfo && <RankBadge rank={rankInfo.rank} rankChange={rankInfo.rank_change} />}
             {price && <span className="text-slate-400 text-sm">{price}</span>}
             {result.cached && (
               <span className="text-xs text-slate-500 bg-slate-800 px-2 py-0.5 rounded">cached</span>
@@ -70,10 +72,13 @@ export default function VerdictCard({ result, onWatchlistChange }) {
           <p className="text-slate-400 text-sm mb-4">{result.name}{result.sector ? ` · ${result.sector}` : ''}</p>
 
           <div className="flex items-center gap-4 mb-5">
-            <span className={`text-5xl font-black ${style.text}`}>{style.icon}</span>
+            <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border font-black text-2xl tracking-wide ${style.badge}`}>
+              <span>{style.icon}</span>
+              <span>{result.verdict}</span>
+            </div>
             <div>
-              <div className={`text-3xl font-bold ${style.text}`}>{result.verdict}</div>
-              <div className="text-slate-400 text-sm">{result.confidence_pct}% confidence</div>
+              <div className="text-white font-bold text-xl">{result.confidence_pct}%</div>
+              <div className="text-slate-500 text-xs">confidence</div>
             </div>
           </div>
 

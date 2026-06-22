@@ -31,6 +31,42 @@ def get_info(ticker: str) -> dict:
         return {"name": ticker, "sector": "", "currency": "USD", "current_price": None}
 
 
+def get_analyst_info(ticker: str) -> dict:
+    """Return analyst consensus fields from yfinance with snake_case keys.
+    Kept separate from get_info() so the engine hot path stays lean."""
+    try:
+        info = yf.Ticker(ticker).info
+        curr = (
+            info.get("regularMarketPrice")
+            or info.get("currentPrice")
+            or info.get("previousClose")
+        )
+        return {
+            "recommendation_key":   info.get("recommendationKey"),
+            "recommendation_mean":  info.get("recommendationMean"),
+            "analyst_count":        info.get("numberOfAnalystOpinions", 0),
+            "average_rating_label": info.get("averageAnalystRating"),
+            "target_mean":          info.get("targetMeanPrice"),
+            "target_median":        info.get("targetMedianPrice"),
+            "target_high":          info.get("targetHighPrice"),
+            "target_low":           info.get("targetLowPrice"),
+            "current_price":        curr,
+            "forward_pe":           info.get("forwardPE"),
+            "forward_eps":          info.get("forwardEps"),
+            "earnings_growth":      info.get("earningsGrowth"),
+            "revenue_growth":       info.get("revenueGrowth"),
+        }
+    except Exception:
+        return {
+            "recommendation_key": None, "recommendation_mean": None,
+            "analyst_count": 0, "average_rating_label": None,
+            "target_mean": None, "target_median": None,
+            "target_high": None, "target_low": None,
+            "current_price": None, "forward_pe": None,
+            "forward_eps": None, "earnings_growth": None, "revenue_growth": None,
+        }
+
+
 def get_yahoo_news(ticker: str, max_articles: int = 15) -> list[dict]:
     try:
         t = yf.Ticker(ticker)

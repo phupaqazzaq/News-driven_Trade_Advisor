@@ -7,18 +7,19 @@ import asyncio
 import json
 import os
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from backend.analyzer.engine import run as _analyze, AnalysisResult
 from backend.db.database import get_db, init_db
-from backend.db.models import Signal, WatchlistItem
+from backend.db.models import Signal, WatchlistItem, DailyRanking
 
 # ── In-memory cache (5-minute TTL per ticker) ────────────────────────────────
 _CACHE_TTL = 300
@@ -37,7 +38,24 @@ def _set_cached(ticker: str, data: dict) -> None:
     _cache[ticker] = (datetime.now(timezone.utc), data)
 
 
-# ── Serialisation helper ──────────────────────────────────────────────────────
+# ── Serialisation helpers ─────────────────────────────────────────────────────
+def _analyst_to_dict(a) -> dict:
+    return {
+        "recommendation":      a.recommendation,
+        "recommendation_mean": a.recommendation_mean,
+        "analyst_count":       a.analyst_count,
+        "target_mean":         a.target_mean,
+        "target_median":       a.target_median,
+        "target_high":         a.target_high,
+        "target_low":          a.target_low,
+        "upside_pct":          a.upside_pct,
+        "eps_growth":          a.eps_growth,
+        "revenue_growth":      a.revenue_growth,
+        "forward_pe":          a.forward_pe,
+        "forward_eps":         a.forward_eps,
+    }
+
+
 def _result_to_dict(r: AnalysisResult, cached: bool = False) -> dict:
     return {
         "ticker": r.ticker,
@@ -90,6 +108,7 @@ def _result_to_dict(r: AnalysisResult, cached: bool = False) -> dict:
             ),
             reverse=True,
         ),
+        "analyst": _analyst_to_dict(r.analyst),
     }
 
 
@@ -379,6 +398,108 @@ async def chart_data(
         raise HTTPException(status_code=404, detail=str(exc))
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.get("/rankings", tags=["rankings"])
+def get_rankings(
+    market: str = Query("US", description="US | TH"),
+    limit: int = Query(50, ge=1, le=100),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Return the latest daily rankings for a market."""
+    market = market.upper()
+    latest_at = db.query(func.max(DailyRanking.analyzed_at)).filter(
+        DailyRanking.market == market
+    ).scalar()
+    if not latest_at:
+        return {"market": market, "rankings": [], "analyzed_at": None, "hours_ago": None}
+
+    cutoff = latest_at - timedelta(hours=1)
+    rows = (
+        db.query(DailyRanking)
+        .filter(DailyRanking.market == market, DailyRanking.analyzed_at >= cutoff)
+        .order_by(DailyRanking.rank)
+        .limit(limit)
+        .all()
+    )
+    hours_ago = round((datetime.now(timezone.utc) - latest_at.replace(tzinfo=timezone.utc)).total_seconds() / 3600, 1)
+    return {
+        "market": market,
+        "analyzed_at": latest_at.isoformat(),
+        "hours_ago": hours_ago,
+        "rankings": [
+            {
+                "rank":            r.rank,
+                "ticker":          r.ticker,
+                "composite_score": r.composite_score,
+                "verdict":         r.verdict,
+                "rank_change":     r.rank_change,
+            }
+            for r in rows
+        ],
+    }
+
+
+@app.get("/rankings/{ticker}", tags=["rankings"])
+def get_ticker_rank_history(
+    ticker: str,
+    limit: int = Query(30, ge=1, le=100),
+    db: Session = Depends(get_db),
+) -> list[dict[str, Any]]:
+    """Return rank history for a specific ticker (newest first)."""
+    from backend.data.set_tickers import normalize_ticker
+    resolved, _ = normalize_ticker(ticker.upper().strip())
+    rows = (
+        db.query(DailyRanking)
+        .filter(DailyRanking.ticker == resolved)
+        .order_by(DailyRanking.analyzed_at.desc())
+        .limit(limit)
+        .all()
+    )
+    return [
+        {
+            "rank":            r.rank,
+            "market":          r.market,
+            "composite_score": r.composite_score,
+            "verdict":         r.verdict,
+            "rank_change":     r.rank_change,
+            "analyzed_at":     r.analyzed_at.isoformat() if r.analyzed_at else None,
+        }
+        for r in rows
+    ]
+
+
+@app.get("/analyst/{ticker}", tags=["analyst"])
+async def get_analyst(ticker: str) -> dict[str, Any]:
+    """Return analyst consensus, price targets, and growth estimates for a ticker."""
+    from backend.data.set_tickers import normalize_ticker
+    from backend.data.fetcher import get_analyst_info
+    ticker_input = ticker.upper().strip()
+    resolved, _ = normalize_ticker(ticker_input)
+    try:
+        info = await asyncio.to_thread(get_analyst_info, resolved)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+    curr = info.get("current_price")
+    t_mean = info.get("target_mean")
+    upside = round((t_mean - curr) / curr * 100, 1) if t_mean and curr else None
+    return {
+        "ticker":               resolved,
+        "recommendation_key":   info.get("recommendation_key"),
+        "recommendation_mean":  info.get("recommendation_mean"),
+        "analyst_count":        info.get("analyst_count"),
+        "average_rating_label": info.get("average_rating_label"),
+        "target_mean":          t_mean,
+        "target_median":        info.get("target_median"),
+        "target_high":          info.get("target_high"),
+        "target_low":           info.get("target_low"),
+        "current_price":        curr,
+        "upside_pct":           upside,
+        "forward_pe":           info.get("forward_pe"),
+        "forward_eps":          info.get("forward_eps"),
+        "earnings_growth":      info.get("earnings_growth"),
+        "revenue_growth":       info.get("revenue_growth"),
+    }
 
 
 # ── Serve React build in production ──────────────────────────────────────────

@@ -7,21 +7,22 @@ import { getChart } from '../api'
 
 const PERIODS = ['1mo', '3mo', '6mo', '1y', '2y']
 
-const CustomTooltip = ({ active, payload, label }) => {
+const CustomTooltip = ({ active, payload, label, currSymbol }) => {
   if (!active || !payload?.length) return null
   return (
     <div className="bg-slate-800 border border-slate-600 rounded-lg p-3 text-xs shadow-xl">
       <p className="text-slate-400 mb-1">{label}</p>
       {payload.map(p => p.value != null && (
         <p key={p.dataKey} style={{ color: p.color }}>
-          {p.name}: ${Number(p.value).toFixed(2)}
+          {p.name}: {currSymbol}{Number(p.value).toFixed(2)}
         </p>
       ))}
     </div>
   )
 }
 
-export default function PriceChart({ ticker }) {
+export default function PriceChart({ ticker, currency }) {
+  const currSymbol = currency === 'THB' ? '฿' : '$'
   const [data, setData] = useState(null)
   const [period, setPeriod] = useState('6mo')
   const [loading, setLoading] = useState(false)
@@ -92,10 +93,10 @@ export default function PriceChart({ ticker }) {
               tickLine={false}
               axisLine={false}
               width={55}
-              tickFormatter={v => `$${v.toFixed(0)}`}
+              tickFormatter={v => `${currSymbol}${v.toFixed(0)}`}
               domain={['auto', 'auto']}
             />
-            <Tooltip content={<CustomTooltip />} />
+            <Tooltip content={<CustomTooltip currSymbol={currSymbol} />} />
             <Legend
               wrapperStyle={{ fontSize: 11, color: '#94a3b8', paddingTop: 8 }}
               iconType="line"

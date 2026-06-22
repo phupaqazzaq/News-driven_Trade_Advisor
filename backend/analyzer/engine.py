@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from ..data.fetcher import get_ohlcv, get_info
 from ..data.news import fetch_all
+from ..data.analyst import fetch_analyst_data, AnalystData
 from .technical import analyze as _tech_analyze, IndicatorVote
 from .sentiment import score_articles, compute_sentiment_score
 from .macro import analyze as _macro_analyze, MacroSignal
@@ -26,6 +27,7 @@ class AnalysisResult:
     articles: list[dict]    # each has sentiment, confidence, impact_weight, url, etc.
     macro: MacroSignal
     suggested_action: str
+    analyst: AnalystData
 
 
 def _verdict(score: float) -> tuple[str, str]:
@@ -61,15 +63,17 @@ def run(ticker: str) -> AnalysisResult:
     ticker_input = ticker.upper().strip()
     ticker_resolved, market = normalize_ticker(ticker_input)
 
-    with ThreadPoolExecutor(max_workers=4) as executor:
+    with ThreadPoolExecutor(max_workers=5) as executor:
         f_info = executor.submit(get_info, ticker_resolved)
         f_ohlcv = executor.submit(get_ohlcv, ticker_resolved)
         f_articles = executor.submit(fetch_all, ticker_resolved, market)
         f_macro = executor.submit(_macro_analyze, ticker_resolved, market)
+        f_analyst = executor.submit(fetch_analyst_data, ticker_resolved)
         info = f_info.result()
         df = f_ohlcv.result()
         articles = f_articles.result()
         macro = f_macro.result()
+        analyst = f_analyst.result()
 
     tech_score, tech_votes = _tech_analyze(df)
     articles = score_articles(articles)
@@ -100,4 +104,5 @@ def run(ticker: str) -> AnalysisResult:
         articles=articles,
         macro=macro,
         suggested_action=action,
+        analyst=analyst,
     )

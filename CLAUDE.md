@@ -136,11 +136,20 @@ Full details in `v2_plan.md`. What was built:
 - New `GET /markets` endpoint
 - Frontend: 🇹🇭 Thai SET / 🇺🇸 US tabs in TickerSearch, MarketBadge chip on VerdictCard, ฿ for THB
 
+### Frontend UX/UI refinements — Complete ✅ (2026-06-22)
+Targeted polish pass across all components:
+- `index.css` — added `animate-fade-in`, `animate-fade`, `animate-slide-in-right` keyframes; `animate-fade-in` was referenced but never defined (bug fix)
+- `App.jsx` — rotating loading step messages (6 stages, 3.5s each) instead of static text; passes `currency` prop to PriceChart
+- `VerdictCard.jsx` — verdict is now a prominent pill badge (colored border + background); score bars thickened `h-1.5 → h-2`; confidence number bolder
+- `IndicatorPanel.jsx` — bull/neutral/bear distribution bar added at top; each indicator row shows raw numerical value (e.g. RSI: 68.24) in monospace column
+- `PriceChart.jsx` — fixed hardcoded `$` prefix; Thai tickers now show `฿` on Y-axis and tooltip; accepts `currency` prop
+- `WatchlistPanel.jsx` — drawer slides in from right instead of snapping open
+
 ### V3 — Daily rankings + analyst intelligence — Next
-Full plan in `v3_plan.md`. Summary:
+Full plan in `v3_plan.md` (updated 2026-06-22 with confirmed live analyst data for US + Thai tickers, badge color table, backend code snippet, and edge cases). Summary:
 - Daily leaderboard of ~50 US stocks and SET50 Thai stocks, ranked by composite signal score
 - Analyst consensus panel (Innovestx-style): Buy/Hold/Sell rating from N analysts, 12-month price target, upside %, growth estimates
-- Data source: yfinance `.info` fields (no new deps needed)
+- Data source: yfinance `.info` fields (no new deps needed) — confirmed working for both AAPL (42 analysts) and PTT.BK (19 analysts)
 - New DB table: `daily_rankings`; new scheduler job at 06:00 UTC
 - New API: `GET /rankings?market=US|TH`, `GET /analyst/{ticker}`
 - New frontend: RankingsPage (leaderboard), AnalystPanel component, RankBadge chip
@@ -261,6 +270,9 @@ Interactive docs at **http://localhost:8000/docs** when server is running.
 ## Dependencies added in V2
 - `deep_translator>=1.11.4` — Thai → English translation before FinBERT
 - `beautifulsoup4>=4.12.0` + `lxml>=5.0.0` — Settrade HTML scrape fallback
+
+## Claude Code skills
+- `/scrutinize` — installed at `~/.claude/commands/scrutinize.md` (user-level, available in all projects). Outsider-perspective end-to-end review of a plan, PR, or code change. Source file lives at `scrutinize/SKILL.md` in this repo. Requires a Claude Code restart to activate after first install.
 
 ## Conventions
 - All backend modules use relative imports (`from ..data.fetcher import ...`)

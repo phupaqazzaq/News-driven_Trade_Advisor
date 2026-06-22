@@ -31,3 +31,16 @@ class WatchlistItem(Base):
     id       = Column(Integer, primary_key=True, index=True)
     ticker   = Column(String, unique=True, nullable=False, index=True)
     added_at = Column(DateTime, default=_now)
+
+
+class DailyRanking(Base):
+    __tablename__ = "daily_rankings"
+
+    id              = Column(Integer, primary_key=True, index=True)
+    ticker          = Column(String, nullable=False, index=True)
+    market          = Column(String, nullable=False)          # "US" | "TH"
+    rank            = Column(Integer, nullable=False)
+    composite_score = Column(Float, nullable=False)
+    verdict         = Column(String, nullable=False)
+    rank_change     = Column(Integer, default=0)              # +N rose, −N fell
+    analyzed_at     = Column(DateTime, default=_now, index=True)

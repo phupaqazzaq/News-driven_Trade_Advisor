@@ -37,7 +37,7 @@ export default function WatchlistPanel({ onClose, onSelect }) {
 
       {/* Drawer */}
       <div className="fixed right-0 top-0 h-full w-80 bg-slate-900 border-l border-slate-700 z-50
-                      flex flex-col shadow-2xl">
+                      flex flex-col shadow-2xl animate-slide-in-right">
         <div className="flex items-center justify-between p-4 border-b border-slate-700">
           <h2 className="font-semibold text-white">Watchlist</h2>
           <button

@@ -17,3 +17,12 @@ export const addToWatchlist = (ticker) =>
 
 export const removeFromWatchlist = (ticker) =>
   axios.delete(`/watchlist/${ticker.toUpperCase()}`).then(r => r.data)
+
+export const getRankings = (market = 'US', limit = 50) =>
+  axios.get(`/rankings?market=${market}&limit=${limit}`).then(r => r.data)
+
+export const getTickerRank = (ticker, limit = 1) =>
+  axios.get(`/rankings/${ticker.toUpperCase()}?limit=${limit}`).then(r => r.data)
+
+export const getAnalyst = (ticker) =>
+  axios.get(`/analyst/${ticker.toUpperCase()}`).then(r => r.data)
