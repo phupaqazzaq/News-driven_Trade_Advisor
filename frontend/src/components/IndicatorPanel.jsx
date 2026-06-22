@@ -1,6 +1,6 @@
 const VOTE_STYLE = {
   1:    { dot: 'bg-emerald-500', text: 'text-emerald-400', label: 'Bullish' },
-  0:    { dot: 'bg-slate-500',   text: 'text-slate-500',   label: 'Neutral' },
+  0:    { dot: 'bg-amber-500',   text: 'text-amber-400',   label: 'Neutral' },
   '-1': { dot: 'bg-red-500',     text: 'text-red-400',     label: 'Bearish' },
 }
 
@@ -27,7 +27,7 @@ export default function IndicatorPanel({ votes }) {
         </h3>
         <div className="flex gap-3 text-xs">
           <span className="text-emerald-400">{bullish} bullish</span>
-          <span className="text-slate-500">{neutral} neutral</span>
+          <span className="text-amber-400">{neutral} neutral</span>
           <span className="text-red-400">{bearish} bearish</span>
         </div>
       </div>
@@ -38,7 +38,7 @@ export default function IndicatorPanel({ votes }) {
           <div className="bg-emerald-500 transition-all" style={{ width: `${(bullish / total) * 100}%` }} />
         )}
         {neutral > 0 && (
-          <div className="bg-slate-600 transition-all" style={{ width: `${(neutral / total) * 100}%` }} />
+          <div className="bg-amber-500 transition-all" style={{ width: `${(neutral / total) * 100}%` }} />
         )}
         {bearish > 0 && (
           <div className="bg-red-500 transition-all" style={{ width: `${(bearish / total) * 100}%` }} />
