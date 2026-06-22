@@ -272,6 +272,31 @@ def markets() -> list[str]:
     return ["US", "TH"]
 
 
+_MARKET_NEWS_CACHE: tuple[datetime, list] | None = None
+_MARKET_NEWS_TTL = 600  # 10 minutes
+
+
+@app.get("/news/market", tags=["news"])
+async def market_news() -> dict[str, Any]:
+    """Fetch macro/geopolitical news for the landing page. Cached 10 minutes."""
+    global _MARKET_NEWS_CACHE
+    if _MARKET_NEWS_CACHE:
+        ts, data = _MARKET_NEWS_CACHE
+        if (datetime.now(timezone.utc) - ts).total_seconds() < _MARKET_NEWS_TTL:
+            return {"articles": data, "cached": True}
+
+    from backend.data.news import fetch_market_news
+    from backend.analyzer.sentiment import score_articles
+    try:
+        articles = await asyncio.to_thread(fetch_market_news)
+        articles = await asyncio.to_thread(score_articles, articles)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+    _MARKET_NEWS_CACHE = (datetime.now(timezone.utc), articles)
+    return {"articles": articles, "cached": False}
+
+
 @app.get("/news/{ticker}", tags=["news"])
 async def news(ticker: str) -> dict[str, Any]:
     """

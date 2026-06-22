@@ -142,6 +142,41 @@ def _fetch_thai_news(ticker: str) -> list[dict]:
     return _dedup_and_sort(articles)
 
 
+_MARKET_TOPICS = [
+    "stock market economy",
+    "geopolitics economy trade",
+    "Federal Reserve interest rates inflation",
+    "earnings recession GDP",
+    "oil energy commodities market",
+]
+
+
+def fetch_market_news(max_per_topic: int = 10) -> list[dict]:
+    """Fetch broad macro/geopolitical news across several topics for the landing page."""
+    def _fetch_topic(query: str) -> list[dict]:
+        q = query.replace(" ", "+")
+        url = f"https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en"
+        articles = _fetch_rss(url, "Google News", max_items=max_per_topic)
+        for a in articles:
+            if " - " in a["headline"]:
+                parts = a["headline"].rsplit(" - ", 1)
+                a["headline"] = parts[0].strip()
+                a["source"] = parts[1].strip()
+            a["lang"] = "en"
+        return articles
+
+    articles: list[dict] = []
+    with ThreadPoolExecutor(max_workers=len(_MARKET_TOPICS)) as executor:
+        futures = [executor.submit(_fetch_topic, t) for t in _MARKET_TOPICS]
+        for future in as_completed(futures):
+            try:
+                articles += future.result()
+            except Exception:
+                pass
+
+    return _dedup_and_sort(articles)[:40]
+
+
 def fetch_all(ticker: str, market: str = "US") -> list[dict]:
     if market == "TH":
         return _fetch_thai_news(ticker)

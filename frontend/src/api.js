@@ -29,3 +29,6 @@ export const getTickerRank = (ticker, limit = 1) =>
 
 export const getAnalyst = (ticker) =>
   axios.get(`/analyst/${ticker.toUpperCase()}`).then(r => r.data)
+
+export const getMarketNews = () =>
+  axios.get('/news/market').then(r => r.data)

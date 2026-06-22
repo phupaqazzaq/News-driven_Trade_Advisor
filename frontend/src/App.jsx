@@ -8,6 +8,7 @@ import NewsReferences from './components/NewsReferences'
 import WatchlistPanel from './components/WatchlistPanel'
 import AnalystPanel from './components/AnalystPanel'
 import RankingsPage from './components/RankingsPage'
+import MarketNewsFeed from './components/MarketNewsFeed'
 import * as api from './api'
 import './index.css'
 
@@ -180,16 +181,8 @@ export default function App() {
           </div>
         )}
 
-        {/* Empty state */}
-        {!result && !loading && !error && (
-          <div className="mt-16 text-center">
-            <p className="text-6xl mb-4">📊</p>
-            <p className="text-xl text-slate-400 mb-2">Enter a ticker to get your trade signal</p>
-            <p className="text-sm text-slate-600">
-              Powered by 7 technical indicators · FinBERT news sentiment · macro analysis
-            </p>
-          </div>
-        )}
+        {/* Landing — market news feed */}
+        {!result && !loading && !error && <MarketNewsFeed />}
         </>
         )}
       </main>
