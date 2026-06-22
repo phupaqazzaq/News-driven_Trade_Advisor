@@ -30,24 +30,30 @@ idwbp/
 ├── CLAUDE.md               ← you are here
 ├── PLAN.md                 ← original V1 roadmap (4 phases, all done)
 ├── v2_plan.md              ← Thai market support plan (6 phases, all done)
-├── v3_plan.md              ← Daily rankings + analyst intelligence plan (6 phases, not started)
+├── v3_plan.md              ← Daily rankings + analyst intelligence plan (6 phases, all done)
 ├── inefficient-part.md     ← pipeline bottleneck analysis (all 4 fixes implemented)
 ├── run.py                  ← CLI entry point; also handles all rich terminal display
 ├── requirements.txt
 └── backend/
     ├── data/
-    │   ├── fetcher.py          ← yfinance wrappers: get_ohlcv(), get_info(), get_yahoo_news()
-    │   ├── news.py             ← fetch_all(ticker, market) → routes US or Thai sources
+    │   ├── fetcher.py          ← yfinance wrappers: get_ohlcv(), get_info(), get_analyst_info(), get_yahoo_news()
+    │   ├── news.py             ← fetch_all(ticker, market) + fetch_market_news() for landing page
+    │   ├── analyst.py          ← AnalystData dataclass + fetch_analyst_data(ticker)
+    │   ├── universe.py         ← US_UNIVERSE (41 tickers) for daily rankings
     │   ├── set_tickers.py      ← SET50 list, detect_market(), normalize_ticker()
     │   └── thai_news/
     │       ├── settrade.py     ← Settrade RSS + scrape fallback
     │       ├── set_official.py ← SET.or.th RSS
     │       └── thai_media.py   ← Kaohoon, Bangkok Post, Thansettakij, Bangkokbiznews RSS
-    └── analyzer/
-        ├── technical.py        ← 7 indicators → (score 0-1, list[IndicatorVote])
-        ├── sentiment.py        ← FinBERT/VADER + Thai translation via deep_translator
-        ├── macro.py            ← US (VIX/10Y/SPY) or Thai (SETV/TH10Y/SETI) branch
-        └── engine.py           ← combines all three → AnalysisResult; call engine.run(ticker)
+    ├── analyzer/
+    │   ├── technical.py        ← 7 indicators → (score 0-1, list[IndicatorVote])
+    │   ├── sentiment.py        ← FinBERT/VADER + Thai translation via deep_translator
+    │   ├── macro.py            ← US (VIX/10Y/SPY) or Thai (SETV/TH10Y/SETI) branch
+    │   └── engine.py           ← combines all → AnalysisResult (now includes AnalystData); call engine.run(ticker)
+    ├── db/
+    │   ├── models.py           ← Signal, WatchlistItem, DailyRanking ORM models
+    │   └── database.py         ← SQLite/PostgreSQL engine, SessionLocal, init_db()
+    └── ranking.py              ← run_universe_rankings(market): bulk engine run + rank + persist
 ```
 
 ## Signal engine weights
@@ -93,7 +99,18 @@ class AnalysisResult:
     ticker_input: str     # what the user typed (e.g. ADVANC)
     market: str           # "US" | "TH"
     info, verdict, verdict_color, composite_score, confidence_pct,
-    tech_score, tech_votes, sentiment_score, articles, macro, suggested_action
+    tech_score, tech_votes, sentiment_score, articles, macro, suggested_action,
+    analyst: AnalystData  # added V3
+
+# data/analyst.py
+@dataclass
+class AnalystData:
+    recommendation: str        # "strong_buy"|"buy"|"hold"|"underperform"|"sell"|"none"
+    recommendation_mean: float # 1.0–5.0; 0 if unavailable
+    analyst_count: int
+    target_mean, target_median, target_high, target_low: float | None
+    upside_pct: float | None   # (target_mean - current_price) / current_price * 100
+    eps_growth, revenue_growth, forward_pe, forward_eps: float | None
 
 # technical.py
 @dataclass
@@ -108,6 +125,10 @@ class IndicatorVote:
 class MacroSignal:
     vix, vix_vote, yield_10y, yield_change_30d, yield_vote,
     market_trend_vote, score, summary
+
+# db/models.py
+class DailyRanking:   # added V3
+    ticker, market, rank, composite_score, verdict, rank_change, analyzed_at
 ```
 
 ## What's built vs what's next
@@ -145,16 +166,26 @@ Targeted polish pass across all components:
 - `PriceChart.jsx` — fixed hardcoded `$` prefix; Thai tickers now show `฿` on Y-axis and tooltip; accepts `currency` prop
 - `WatchlistPanel.jsx` — drawer slides in from right instead of snapping open
 
-### V3 — Daily rankings + analyst intelligence — Next
-Full plan in `v3_plan.md` (updated 2026-06-22 with confirmed live analyst data for US + Thai tickers, badge color table, backend code snippet, and edge cases). Summary:
-- Daily leaderboard of ~50 US stocks and SET50 Thai stocks, ranked by composite signal score
-- Analyst consensus panel (Innovestx-style): Buy/Hold/Sell rating from N analysts, 12-month price target, upside %, growth estimates
-- Data source: yfinance `.info` fields (no new deps needed) — confirmed working for both AAPL (42 analysts) and PTT.BK (19 analysts)
-- New DB table: `daily_rankings`; new scheduler job at 06:00 UTC
-- New API: `GET /rankings?market=US|TH`, `GET /analyst/{ticker}`
-- New frontend: RankingsPage (leaderboard), AnalystPanel component, RankBadge chip
+### V3 — Daily rankings + analyst intelligence — Complete ✅ (2026-06-22)
+Full plan in `v3_plan.md`. What was built:
+- `backend/data/universe.py` — US_UNIVERSE 41-ticker list
+- `backend/data/analyst.py` — `AnalystData` dataclass + `fetch_analyst_data(ticker)`
+- `backend/data/fetcher.py` — `get_analyst_info(ticker)` separate from `get_info()` (keeps engine hot path lean)
+- `backend/db/models.py` — `DailyRanking` model (`daily_rankings` table)
+- `backend/analyzer/engine.py` — analyst fetched as 5th parallel task; `AnalysisResult` gains `analyst` field
+- `backend/ranking.py` — `run_universe_rankings(market)`: pre-loads FinBERT before 10-worker ThreadPoolExecutor (avoids cold-start race), computes `rank_change` vs previous run, prunes rows >30 days
+- `backend/scheduler.py` — daily ranking job at **11:00 UTC** via `CronTrigger` (after SET closes, before US opens)
+- `backend/main.py` — `GET /rankings`, `GET /rankings/{ticker}`, `POST /rankings/run`, `GET /analyst/{ticker}`
+- Frontend: `RankingsPage.jsx` (leaderboard with US/TH tabs, ⟳ Run now button, skeleton loading), `AnalystPanel.jsx` (consensus dots, price target range bar, growth estimates), `RankBadge.jsx` (#N ▲+2 chip on VerdictCard)
+- ETFs and crypto show "no analyst data" chip (uses yfinance `quoteType` field); uncovered small-caps hide panel silently
 
-**V3 not yet started.**
+### Landing page market news feed — Complete ✅ (2026-06-22)
+- `backend/data/news.py` — `fetch_market_news()`: 5 Google News topic queries in parallel (economy, geopolitics, Fed/rates, earnings/GDP, energy/commodities), deduped, top 40 articles
+- `backend/main.py` — `GET /news/market`: scores articles with FinBERT, cached 10 min server-side
+- `frontend/src/components/MarketNewsFeed.jsx` — landing page replaces static empty state; shows time-based greeting ("Good morning 👋"), market mood bar, 3-column grid of up to 18 news cards with sentiment dots, HIGH/MEDIUM impact badges, source, and time ago
+
+### Neutral indicator color — Updated ✅ (2026-06-22)
+`IndicatorPanel.jsx` — neutral dot, label, header count, and distribution bar segment changed from slate to **amber** (yellow-orange) to distinguish from no-signal grey.
 
 ## Running the full stack (Phase 3)
 ```bash
@@ -171,22 +202,26 @@ npm run dev
 ## Frontend structure
 ```
 frontend/src/
-├── App.jsx                     # Main layout, state, search + dashboard
-├── api.js                      # All axios calls (analyze, chart, watchlist, history)
-├── index.css                   # Tailwind base + dark scrollbar
+├── App.jsx                     # Main layout, state, Analysis/Rankings nav tabs
+├── api.js                      # All axios calls (analyze, chart, watchlist, rankings, analyst, market news)
+├── index.css                   # Tailwind base + dark scrollbar + keyframe animations
 └── components/
     ├── TickerSearch.jsx         # Input + 🇺🇸 US / 🇹🇭 Thai SET tabs with market quick-picks
-    ├── VerdictCard.jsx          # BUY/WAIT/SELL badge + score bars + MarketBadge + watchlist
+    ├── VerdictCard.jsx          # BUY/WAIT/SELL badge + score bars + MarketBadge + RankBadge + watchlist
     ├── MarketBadge.jsx          # Small 🇹🇭 SET / 🇺🇸 US chip shown on VerdictCard
+    ├── RankBadge.jsx            # #N ▲+2 rank chip shown on VerdictCard for universe tickers
     ├── PriceChart.jsx           # Recharts chart with close/SMA50/SMA200, period selector
-    ├── IndicatorPanel.jsx       # 7 indicator votes with colored dots
+    ├── IndicatorPanel.jsx       # 7 indicator votes; neutral = amber, bullish = green, bearish = red
+    ├── AnalystPanel.jsx         # Consensus dots, 12-month target range bar, growth estimates; hidden for uncovered stocks; chip for ETFs/crypto
+    ├── RankingsPage.jsx         # Leaderboard with US/TH tabs, ⟳ Run now button, skeleton loading, stale-data warning
+    ├── MarketNewsFeed.jsx       # Landing page: greeting + market mood bar + 18 macro/geo news cards
     ├── KeyDrivers.jsx           # Top 5 articles with sentiment/impact badges + links
     ├── NewsReferences.jsx       # Full article list, filter by bullish/bearish/neutral
     └── WatchlistPanel.jsx       # Slide-in drawer, shows latest verdict per ticker
 ```
 
 ## Vite proxy config
-All `/analyze`, `/history`, `/news`, `/watchlist`, `/chart` calls are proxied to `http://localhost:8000` (dev only).
+`/analyze`, `/history`, `/news`, `/watchlist`, `/chart`, `/rankings`, `/analyst`, `/markets` all proxied to `http://localhost:8000` (dev only).
 
 ## Phase 4 — Production
 
@@ -252,20 +287,25 @@ An HTML alert fires whenever a watchlist ticker's verdict changes (WAIT→BUY, B
 | GET | `/analyze/{ticker}` | Full analysis — cached 5 min, `?force=true` to bypass |
 | GET | `/history/{ticker}` | Past signals (summary), `?limit=20` |
 | GET | `/history/{ticker}/full` | Past signals with full article list, `?limit=5` |
+| GET | `/news/market` | Macro/geo news for landing page — cached 10 min |
 | GET | `/news/{ticker}` | News-only fetch + sentiment, no price analysis |
 | GET | `/watchlist` | All watchlist tickers + latest signal |
 | POST | `/watchlist/{ticker}` | Add ticker to watchlist |
 | DELETE | `/watchlist/{ticker}` | Remove ticker from watchlist |
 | GET | `/chart/{ticker}` | OHLCV + SMA50/SMA200, `?period=1mo\|3mo\|6mo\|1y\|2y` |
+| GET | `/rankings` | Latest daily rankings — `?market=US\|TH&limit=50` |
+| GET | `/rankings/{ticker}` | Rank history for a specific ticker |
+| POST | `/rankings/run` | Trigger ranking job manually — `?market=US\|TH\|ALL`; runs in background |
+| GET | `/analyst/{ticker}` | Analyst consensus + price targets + growth estimates |
 
-`/analyze/{ticker}` response now includes: `market`, `exchange`, `currency`, `ticker_resolved`, `ticker_input`.
+`/analyze/{ticker}` response includes: `market`, `exchange`, `currency`, `quote_type`, `ticker_resolved`, `ticker_input`, `analyst` object.
 
 Interactive docs at **http://localhost:8000/docs** when server is running.
 
 `/` and all unmatched routes serve the React SPA (`frontend/dist/index.html`).
 
 ## DB location
-`backend/db/signals.db` — SQLite, two tables: `signals`, `watchlist`
+`backend/db/signals.db` — SQLite, three tables: `signals`, `watchlist`, `daily_rankings`
 
 ## Dependencies added in V2
 - `deep_translator>=1.11.4` — Thai → English translation before FinBERT
