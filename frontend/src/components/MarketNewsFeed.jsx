@@ -35,8 +35,8 @@ function NewsCard({ article }) {
       href={article.url || '#'}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex flex-col gap-2 p-4 rounded-xl border border-slate-700/60
-                 bg-slate-800/40 hover:bg-slate-700/50 hover:border-slate-600
+      className="group flex flex-col gap-2 p-4 rounded-xl border border-slate-700/70
+                 bg-slate-800/80 hover:bg-slate-700/80 hover:border-slate-600
                  transition-colors cursor-pointer"
     >
       <div className="flex items-center justify-between gap-2">
@@ -70,7 +70,7 @@ function NewsCard({ article }) {
 
 function SkeletonCard() {
   return (
-    <div className="flex flex-col gap-2 p-4 rounded-xl border border-slate-700/40 bg-slate-800/30">
+    <div className="flex flex-col gap-2 p-4 rounded-xl border border-slate-700/60 bg-slate-800/70">
       <div className="h-2.5 bg-slate-700 rounded animate-pulse w-1/3" />
       <div className="space-y-1.5">
         <div className="h-3 bg-slate-700 rounded animate-pulse" />
