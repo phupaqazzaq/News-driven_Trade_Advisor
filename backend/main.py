@@ -547,10 +547,10 @@ async def get_analyst(ticker: str) -> dict[str, Any]:
 @app.middleware("http")
 async def add_cache_headers(request: Request, call_next):
     response = await call_next(request)
+    if response.status_code != 200:
+        return response
     path = request.url.path
-    if path.startswith("/assets/"):
-        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
-    elif path.startswith("/bg."):
+    if path.startswith("/assets/") or path.startswith("/bg."):
         response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     return response
 
