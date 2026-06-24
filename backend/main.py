@@ -11,7 +11,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any
 
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func
@@ -541,9 +541,21 @@ async def get_analyst(ticker: str) -> dict[str, Any]:
     }
 
 
+# ── Static asset cache headers ────────────────────────────────────────────────
+# Vite hashes JS/CSS filenames so they can be cached forever.
+# Background images have no hash, so we set a 1-year cache explicitly.
+@app.middleware("http")
+async def add_cache_headers(request: Request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path.startswith("/assets/"):
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif path.startswith("/bg."):
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    return response
+
+
 # ── Serve React build in production ──────────────────────────────────────────
-# When frontend/dist exists (after `npm run build`), FastAPI serves it directly.
-# All API routes above take precedence; this catches everything else (SPA routing).
 _dist = Path(__file__).parent.parent / "frontend" / "dist"
 if _dist.exists():
     app.mount("/", StaticFiles(directory=str(_dist), html=True), name="spa")

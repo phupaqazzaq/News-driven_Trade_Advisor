@@ -46,7 +46,7 @@ const GROUND_Y = 828  // y where the grass surface starts
 
 export default function TerrariaBackground() {
   return (
-    <div className="fixed inset-0 pointer-events-none select-none" style={{ zIndex: -10 }}>
+    <div className="fixed inset-0 pointer-events-none select-none" style={{ zIndex: -11 }}>
       <svg
         viewBox="0 0 1600 900"
         preserveAspectRatio="xMidYMid slice"
