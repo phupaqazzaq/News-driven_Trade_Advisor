@@ -188,13 +188,18 @@ Full plan in `v3_plan.md`. What was built:
 `IndicatorPanel.jsx` — neutral dot, label, header count, and distribution bar segment changed from slate to **amber** (yellow-orange) to distinguish from no-signal grey.
 
 ### Visual polish — Complete ✅ (2026-06-24)
-- `TerrariaBackground.jsx` (NEW) — fixed SVG background: dark navy sky, 110-star field, 9×9 pixel moon with glow halo, dark pixel clouds, 5 pixel trees, 16px-grid grass+dirt ground strip. Sits at `z-index: -11` as fallback layer.
-- `ImageBackground.jsx` (NEW) — `<picture>` element with AVIF → WebP → JPG fallback chain, `fetchPriority="high"`, `object-cover`; sits at `z-index: -10` over Terraria. Drop `frontend/public/bg.jpg` (or `.avif`/`.webp`) to activate; Terraria shows through if image is missing.
-- `frontend/public/bg.jpg` — 264 KB background photo (baked into Docker image, served with 1-year browser cache).
-- `backend/main.py` — HTTP middleware adds `Cache-Control: public, max-age=31536000, immutable` to all `/bg.*` and `/assets/*` responses so Railway is hit only once per visitor per image version.
+- `TerrariaBackground.jsx` (NEW) — fixed SVG background: dark navy sky, 110-star field, 9×9 pixel moon with glow halo, dark pixel clouds, 5 pixel trees, 16px-grid grass+dirt ground strip. Kept as file but not rendered (image background replaced it).
+- `ImageBackground.jsx` (NEW) — plain `<img>` with inline absolute positioning (`position:absolute; width:100%; height:100%; object-fit:cover`), `fetchPriority="high"`, `opacity:0` → `0.65` fade on `onLoad`. Drop `frontend/public/bg.jpg` to activate.
+- `frontend/public/bg.jpg` — 264 KB background photo baked into Docker image.
+- `frontend/index.html` — `<link rel="preload" href="/bg.jpg">` so browser fetches image before React boots; also changed `<title>` to "Trade Advisor".
+- `backend/main.py` — HTTP middleware adds `Cache-Control: public, max-age=31536000, immutable` on 200 responses only for `/bg.*` and `/assets/*` (404s intentionally excluded to avoid caching missing avif/webp).
 - `App.jsx` — view-switch slide transitions: Analysis↔Rankings slides in from correct direction (left/right) tracked via `prevViewRef`; spring easing `cubic-bezier(0.16,1,0.3,1)`.
-- Loading animation replaced plain spinner with money theme: spinning 3D gold coin, 6 floating `$`/`💵`/`₿` particles, 7-bar animated candlestick chart, scrolling ticker tape (`AAPL +1.2% NVDA +3.4% …`).
+- Loading animation replaced plain spinner with money theme: spinning 3D gold coin, 6 floating `$`/`💵`/`₿` particles, 7-bar animated candlestick chart, scrolling ticker tape. Removed "Usually 10–30s" subtext.
 - `index.css` — new keyframes: `coinSpin`, `floatMoney`, `candleGrow`, `tickerScroll`, `viewSlideFromLeft`, `viewSlideFromRight`.
+- `VerdictCard.jsx` — background changed to `bg-slate-900/80 backdrop-blur-sm` for readability over bg image; confidence + suggested text changed to solid white; ETF/Fund/Crypto inline badge added next to ticker name.
+- `AnalystPanel.jsx` — ETF/crypto standalone chip removed; returns null for zero-analyst cases (VerdictCard handles the label).
+- `MarketNewsFeed.jsx` — greeting subtitle and "Market mood" label changed to solid white for readability.
+- `RankingsPage.jsx` — empty state ("No rankings yet") is now a frosted glass card with a blue "⟳ Run now" button; body text changed to solid white.
 
 ## Running the full stack (Phase 3)
 ```bash
