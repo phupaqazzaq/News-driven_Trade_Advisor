@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import TickerSearch from './components/TickerSearch'
 import VerdictCard from './components/VerdictCard'
 import PriceChart from './components/PriceChart'
@@ -22,14 +22,99 @@ const LOADING_STEPS = [
   'Computing composite score…',
 ]
 
+// Ticker tape shown below the loading coin
+const TICKER_TAPE = 'AAPL +1.2%  NVDA +3.4%  BTC +2.1%  SPY +0.8%  TSLA -0.6%  AMZN +1.9%  GOOGL +0.5%  META +2.3%  QQQ +1.1%  ETH +4.2%  '
+
+const MONEY_PARTICLES = ['$', '$', '💵', '$', '₿', '$']
+
+function MoneyLoader({ step }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-20 gap-6 select-none">
+
+      {/* Coin + floating particles */}
+      <div className="relative flex items-end justify-center w-36 h-32">
+        {/* Floating money particles */}
+        {MONEY_PARTICLES.map((p, i) => (
+          <span
+            key={i}
+            className="absolute text-green-400 font-mono font-bold text-sm pointer-events-none"
+            style={{
+              bottom: '28px',
+              left: `${8 + i * 15}%`,
+              animation: `floatMoney 1.9s ease-out infinite`,
+              animationDelay: `${i * 0.32}s`,
+            }}
+          >
+            {p}
+          </span>
+        ))}
+
+        {/* Spinning gold coin */}
+        <div style={{ perspective: '280px' }}>
+          <div
+            className="w-20 h-20 rounded-full flex items-center justify-center
+                       text-3xl font-black text-yellow-900"
+            style={{
+              background: 'radial-gradient(circle at 35% 30%, #FFE066, #FFB300 55%, #CC8800)',
+              boxShadow: '0 0 28px rgba(255,179,0,0.55), 0 4px 12px rgba(0,0,0,0.4), inset 0 -4px 8px rgba(0,0,0,0.2)',
+              animation: 'coinSpin 1.1s linear infinite',
+              transformStyle: 'preserve-3d',
+            }}
+          >
+            $
+          </div>
+        </div>
+      </div>
+
+      {/* Mini candlestick bars */}
+      <div className="flex items-end gap-1.5 h-10">
+        {[28, 20, 38, 16, 32, 22, 40].map((h, i) => (
+          <div
+            key={i}
+            className="w-3 rounded-sm origin-bottom"
+            style={{
+              height: `${h}px`,
+              background: i % 2 === 0 ? '#22c55e' : '#ef4444',
+              animation: `candleGrow ${0.55 + i * 0.1}s ease-in-out ${i * 0.08}s infinite alternate`,
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Ticker tape */}
+      <div className="w-full max-w-sm overflow-hidden rounded-lg bg-slate-900/70 border border-slate-700/50 py-1.5">
+        <div
+          className="flex gap-0 whitespace-nowrap text-xs font-mono text-emerald-400"
+          style={{ animation: 'tickerScroll 10s linear infinite' }}
+        >
+          <span className="px-2">{TICKER_TAPE}</span>
+          <span className="px-2">{TICKER_TAPE}</span>
+        </div>
+      </div>
+
+      {/* Step label */}
+      <div className="text-center">
+        <p key={step} className="text-slate-200 text-sm font-medium animate-fade">
+          {LOADING_STEPS[step]}
+        </p>
+        <p className="text-slate-500 text-xs mt-1">Usually 10–30 s on first run</p>
+      </div>
+    </div>
+  )
+}
+
+// NAV_ORDER decides slide direction: higher index = comes from right
+const NAV_ORDER = { analysis: 0, rankings: 1 }
+
 export default function App() {
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [showWatchlist, setShowWatchlist] = useState(false)
   const [loadingStep, setLoadingStep] = useState(0)
-  const [view, setView] = useState('analysis')  // 'analysis' | 'rankings'
-  const [rankInfo, setRankInfo] = useState(null) // latest rank for current ticker
+  const [view, setView] = useState('analysis')
+  const [rankInfo, setRankInfo] = useState(null)
+  const prevViewRef = useRef('analysis')
 
   useEffect(() => {
     if (!loading) return
@@ -38,16 +123,26 @@ export default function App() {
     return () => clearInterval(id)
   }, [loading])
 
+  const switchView = (next) => {
+    if (next === view) return
+    prevViewRef.current = view
+    setView(next)
+  }
+
+  const slideClass = NAV_ORDER[view] > NAV_ORDER[prevViewRef.current]
+    ? 'animate-view-right'
+    : 'animate-view-left'
+
   const analyze = async (ticker) => {
     setLoading(true)
     setError(null)
     setResult(null)
     setRankInfo(null)
+    prevViewRef.current = view  // keep slide direction consistent when forced back
     setView('analysis')
     try {
       const data = await api.analyze(ticker)
       setResult(data)
-      // Fetch rank silently — failure is non-critical
       api.getTickerRank(data.ticker, 1).then(rows => {
         if (rows?.length > 0) setRankInfo(rows[0])
       }).catch(() => {})
@@ -59,7 +154,7 @@ export default function App() {
   }
 
   const handleRankingSelect = (ticker) => {
-    setView('analysis')
+    switchView('analysis')
     analyze(ticker)
   }
 
@@ -76,7 +171,7 @@ export default function App() {
           </div>
           <nav className="flex items-center gap-2">
             <button
-              onClick={() => setView('analysis')}
+              onClick={() => switchView('analysis')}
               className={`text-sm px-3 py-1.5 rounded-lg border transition-colors
                 ${view === 'analysis'
                   ? 'bg-blue-600/20 border-blue-500 text-blue-300'
@@ -85,7 +180,7 @@ export default function App() {
               Analysis
             </button>
             <button
-              onClick={() => setView('rankings')}
+              onClick={() => switchView('rankings')}
               className={`text-sm px-3 py-1.5 rounded-lg border transition-colors
                 ${view === 'rankings'
                   ? 'bg-blue-600/20 border-blue-500 text-blue-300'
@@ -105,88 +200,69 @@ export default function App() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-8">
+      <main className="max-w-7xl mx-auto px-4 py-8 overflow-x-hidden">
 
-        {/* Rankings view */}
-        {view === 'rankings' && (
-          <RankingsPage onSelectTicker={handleRankingSelect} />
-        )}
+        {/* View container — key change triggers slide animation */}
+        <div key={view} className={slideClass}>
 
-        {/* Analysis view */}
-        {view === 'analysis' && (
-        <>
-        {/* Search */}
-        <div className="mb-8">
-          <TickerSearch onAnalyze={analyze} loading={loading} />
+          {/* ── Rankings ── */}
+          {view === 'rankings' && (
+            <RankingsPage onSelectTicker={handleRankingSelect} />
+          )}
+
+          {/* ── Analysis ── */}
+          {view === 'analysis' && (
+            <>
+              {/* Search */}
+              <div className="mb-8">
+                <TickerSearch onAnalyze={analyze} loading={loading} />
+              </div>
+
+              {/* Money loader */}
+              {loading && <MoneyLoader step={loadingStep} />}
+
+              {/* Error */}
+              {error && !loading && (
+                <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-5 text-red-400 max-w-xl mx-auto text-center">
+                  <p className="text-lg mb-1">⚠ Analysis failed</p>
+                  <p className="text-sm text-red-300/80">{error}</p>
+                </div>
+              )}
+
+              {/* Dashboard */}
+              {result && !loading && (
+                <div className="space-y-5 animate-fade-in">
+                  <VerdictCard
+                    result={result}
+                    onWatchlistChange={() => {}}
+                    rankInfo={rankInfo}
+                  />
+                  <AnalystPanel
+                    analyst={result.analyst}
+                    currency={result.currency}
+                    quoteType={result.quote_type}
+                  />
+                  <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+                    <div className="lg:col-span-3 space-y-5">
+                      <PriceChart ticker={result.ticker} currency={result.currency} />
+                      <IndicatorPanel votes={result.technical?.votes} />
+                    </div>
+                    <div className="lg:col-span-2 space-y-5">
+                      <KeyDrivers articles={result.articles} />
+                      <NewsReferences articles={result.articles} />
+                    </div>
+                  </div>
+                  <p className="text-center text-xs text-slate-700 pb-4">
+                    For research and educational purposes only. Not financial advice.
+                  </p>
+                </div>
+              )}
+
+              {/* Landing */}
+              {!result && !loading && !error && <MarketNewsFeed />}
+            </>
+          )}
         </div>
-
-        {/* Loading */}
-        {loading && (
-          <div className="flex flex-col items-center justify-center py-24 gap-4">
-            <div className="w-10 h-10 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-            <p
-              key={loadingStep}
-              className="text-slate-300 text-sm animate-fade"
-            >
-              {LOADING_STEPS[loadingStep]}
-            </p>
-            <p className="text-slate-600 text-xs">Usually 10–30 seconds on first run</p>
-          </div>
-        )}
-
-        {/* Error */}
-        {error && !loading && (
-          <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-5 text-red-400 max-w-xl mx-auto text-center">
-            <p className="text-lg mb-1">⚠ Analysis failed</p>
-            <p className="text-sm text-red-300/80">{error}</p>
-          </div>
-        )}
-
-        {/* Dashboard */}
-        {result && !loading && (
-          <div className="space-y-5 animate-fade-in">
-
-            {/* Verdict — full width */}
-            <VerdictCard
-              result={result}
-              onWatchlistChange={() => {}}
-              rankInfo={rankInfo}
-            />
-
-            {/* Analyst panel — shown when coverage exists */}
-            <AnalystPanel
-              analyst={result.analyst}
-              currency={result.currency}
-              quoteType={result.quote_type}
-            />
-
-            {/* Two-column grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
-
-              {/* Left column */}
-              <div className="lg:col-span-3 space-y-5">
-                <PriceChart ticker={result.ticker} currency={result.currency} />
-                <IndicatorPanel votes={result.technical?.votes} />
-              </div>
-
-              {/* Right column */}
-              <div className="lg:col-span-2 space-y-5">
-                <KeyDrivers articles={result.articles} />
-                <NewsReferences articles={result.articles} />
-              </div>
-            </div>
-
-            {/* Disclaimer */}
-            <p className="text-center text-xs text-slate-700 pb-4">
-              For research and educational purposes only. Not financial advice.
-            </p>
-          </div>
-        )}
-
-        {/* Landing — market news feed */}
-        {!result && !loading && !error && <MarketNewsFeed />}
-        </>
-        )}
       </main>
 
       {/* Watchlist drawer */}
