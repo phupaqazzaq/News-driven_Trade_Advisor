@@ -187,6 +187,15 @@ Full plan in `v3_plan.md`. What was built:
 ### Neutral indicator color — Updated ✅ (2026-06-22)
 `IndicatorPanel.jsx` — neutral dot, label, header count, and distribution bar segment changed from slate to **amber** (yellow-orange) to distinguish from no-signal grey.
 
+### Visual polish — Complete ✅ (2026-06-24)
+- `TerrariaBackground.jsx` (NEW) — fixed SVG background: dark navy sky, 110-star field, 9×9 pixel moon with glow halo, dark pixel clouds, 5 pixel trees, 16px-grid grass+dirt ground strip. Sits at `z-index: -11` as fallback layer.
+- `ImageBackground.jsx` (NEW) — `<picture>` element with AVIF → WebP → JPG fallback chain, `fetchPriority="high"`, `object-cover`; sits at `z-index: -10` over Terraria. Drop `frontend/public/bg.jpg` (or `.avif`/`.webp`) to activate; Terraria shows through if image is missing.
+- `frontend/public/bg.jpg` — 264 KB background photo (baked into Docker image, served with 1-year browser cache).
+- `backend/main.py` — HTTP middleware adds `Cache-Control: public, max-age=31536000, immutable` to all `/bg.*` and `/assets/*` responses so Railway is hit only once per visitor per image version.
+- `App.jsx` — view-switch slide transitions: Analysis↔Rankings slides in from correct direction (left/right) tracked via `prevViewRef`; spring easing `cubic-bezier(0.16,1,0.3,1)`.
+- Loading animation replaced plain spinner with money theme: spinning 3D gold coin, 6 floating `$`/`💵`/`₿` particles, 7-bar animated candlestick chart, scrolling ticker tape (`AAPL +1.2% NVDA +3.4% …`).
+- `index.css` — new keyframes: `coinSpin`, `floatMoney`, `candleGrow`, `tickerScroll`, `viewSlideFromLeft`, `viewSlideFromRight`.
+
 ## Running the full stack (Phase 3)
 ```bash
 # Terminal 1 — backend
@@ -215,6 +224,8 @@ frontend/src/
     ├── AnalystPanel.jsx         # Consensus dots, 12-month target range bar, growth estimates; hidden for uncovered stocks; chip for ETFs/crypto
     ├── RankingsPage.jsx         # Leaderboard with US/TH tabs, ⟳ Run now button, skeleton loading, stale-data warning
     ├── MarketNewsFeed.jsx       # Landing page: greeting + market mood bar + 18 macro/geo news cards
+    ├── TerrariaBackground.jsx   # Pixel-art Terraria night scene SVG (z-index -11, fallback layer)
+    ├── ImageBackground.jsx      # Full-viewport bg image via <picture> AVIF/WebP/JPG (z-index -10)
     ├── KeyDrivers.jsx           # Top 5 articles with sentiment/impact badges + links
     ├── NewsReferences.jsx       # Full article list, filter by bullish/bearish/neutral
     └── WatchlistPanel.jsx       # Slide-in drawer, shows latest verdict per ticker
