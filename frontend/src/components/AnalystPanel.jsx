@@ -34,17 +34,7 @@ const NO_ANALYST_TYPES = new Set(['ETF', 'MUTUALFUND', 'CRYPTOCURRENCY'])
 export default function AnalystPanel({ analyst, currency, quoteType }) {
   if (!analyst) return null
 
-  if (analyst.analyst_count === 0) {
-    if (!NO_ANALYST_TYPES.has(quoteType)) return null
-    const label = quoteType === 'CRYPTOCURRENCY' ? 'Crypto' : 'ETF / Fund'
-    return (
-      <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-700
-                      bg-slate-800/50 text-slate-500 text-sm w-fit">
-        <span className="text-base">📊</span>
-        <span>{label} — no analyst price targets or consensus ratings</span>
-      </div>
-    )
-  }
+  if (analyst.analyst_count === 0) return null
 
   const c = CONSENSUS[analyst.recommendation] ?? CONSENSUS['hold']
   const currSym = currency === 'THB' ? '฿' : '$'

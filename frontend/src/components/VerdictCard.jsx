@@ -29,6 +29,8 @@ function ScoreBar({ label, score, color }) {
   )
 }
 
+const NO_ANALYST_TYPES = new Set(['ETF', 'MUTUALFUND', 'CRYPTOCURRENCY'])
+
 export default function VerdictCard({ result, onWatchlistChange, rankInfo }) {
   const [watchlisted, setWatchlisted] = useState(false)
   const [wlLoading, setWlLoading] = useState(false)
@@ -54,8 +56,11 @@ export default function VerdictCard({ result, onWatchlistChange, rankInfo }) {
     setWlLoading(false)
   }
 
+  const noAnalyst = result.analyst && result.analyst.analyst_count === 0 && NO_ANALYST_TYPES.has(result.quote_type)
+  const noAnalystLabel = result.quote_type === 'CRYPTOCURRENCY' ? 'Crypto' : 'ETF / Fund'
+
   return (
-    <div className={`rounded-xl border ${style.border} ${style.bg} p-6`}>
+    <div className={`rounded-xl border ${style.border} bg-slate-900/80 backdrop-blur-sm p-6`}>
       <div className="flex items-start justify-between gap-4">
 
         {/* Left: ticker info + verdict */}
@@ -64,6 +69,11 @@ export default function VerdictCard({ result, onWatchlistChange, rankInfo }) {
             <span className="text-3xl font-bold font-mono text-white">{result.ticker}</span>
             <MarketBadge market={result.market} />
             {rankInfo && <RankBadge rank={rankInfo.rank} rankChange={rankInfo.rank_change} />}
+            {noAnalyst && (
+              <span className="text-xs px-2 py-0.5 rounded border border-slate-600 bg-slate-800/60 text-slate-300">
+                {noAnalystLabel}
+              </span>
+            )}
             {price && <span className="text-slate-400 text-sm">{price}</span>}
             {result.cached && (
               <span className="text-xs text-slate-500 bg-slate-800 px-2 py-0.5 rounded">cached</span>
