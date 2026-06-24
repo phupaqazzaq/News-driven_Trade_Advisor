@@ -97,7 +97,6 @@ function MoneyLoader({ step }) {
         <p key={step} className="text-slate-200 text-sm font-medium animate-fade">
           {LOADING_STEPS[step]}
         </p>
-        <p className="text-white text-xs mt-1">Usually 10–30 s on first run</p>
       </div>
     </div>
   )
