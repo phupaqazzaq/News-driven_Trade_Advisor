@@ -9,7 +9,6 @@ import WatchlistPanel from './components/WatchlistPanel'
 import AnalystPanel from './components/AnalystPanel'
 import RankingsPage from './components/RankingsPage'
 import MarketNewsFeed from './components/MarketNewsFeed'
-import TerrariaBackground from './components/TerrariaBackground'
 import ImageBackground from './components/ImageBackground'
 import * as api from './api'
 import './index.css'
@@ -162,7 +161,6 @@ export default function App() {
   return (
     <div className="min-h-screen text-white">
       <ImageBackground />
-      <TerrariaBackground />
 
       {/* Header */}
       <header className="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-3">
