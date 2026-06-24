@@ -150,10 +150,25 @@ export default function RankingsPage({ onSelectTicker }) {
       )}
 
       {isEmpty && !running && (
-        <div className="text-center py-16 text-slate-500">
-          <p className="text-4xl mb-3">📊</p>
-          <p className="text-lg mb-1">No rankings yet</p>
-          <p className="text-sm">Rankings run daily at 11:00 UTC. Hit <strong className="text-slate-400">⟳ Run now</strong> to compute them immediately.</p>
+        <div className="flex justify-center mt-8">
+          <div className="w-full max-w-md px-8 py-10 rounded-2xl border border-white/10
+                          bg-black/50 backdrop-blur-md text-center">
+            <p className="text-5xl mb-4">📊</p>
+            <p className="text-xl font-bold text-white mb-2">No rankings yet</p>
+            <p className="text-sm text-white leading-relaxed mb-6">
+              Rankings run daily at <span className="text-white font-semibold">11:00 UTC</span>.<br/>
+              Hit <span className="text-white font-semibold">⟳ Run now</span> to compute them immediately.
+            </p>
+            <button
+              onClick={triggerRun}
+              disabled={running}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl
+                         bg-blue-600 hover:bg-blue-500 active:bg-blue-700
+                         text-white text-sm font-semibold transition-colors"
+            >
+              ⟳ Run now
+            </button>
+          </div>
         </div>
       )}
 

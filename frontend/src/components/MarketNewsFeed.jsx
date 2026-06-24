@@ -99,27 +99,27 @@ export default function MarketNewsFeed() {
   return (
     <div className="mt-6 animate-fade-in">
       {/* Welcome header */}
-      <div className="mb-6">
+      <div className="mb-5 px-5 py-4 rounded-2xl border border-white/10 bg-black/50 backdrop-blur-md">
         <h2 className="text-2xl font-bold text-white mb-1">{greeting()} 👋</h2>
-        <p className="text-slate-400 text-sm">
+        <p className="text-white text-sm">
           Here's what's moving markets — geopolitics, economics, and macro trends that may affect stock prices.
         </p>
-      </div>
 
-      {/* Sentiment summary */}
-      {!loading && articles.length > 0 && (
-        <div className="flex items-center gap-4 mb-5 text-sm">
-          <span className="text-slate-500 text-xs uppercase tracking-wider">Market mood</span>
-          <span className="text-emerald-400">{bullish} bullish</span>
-          <span className="text-amber-400">{neutral} neutral</span>
-          <span className="text-red-400">{bearish} bearish</span>
-          <div className="flex-1 h-1.5 rounded-full overflow-hidden bg-slate-700 flex gap-px">
-            {bullish > 0 && <div className="bg-emerald-500" style={{ width: `${bullish / articles.length * 100}%` }} />}
-            {neutral > 0 && <div className="bg-amber-500"  style={{ width: `${neutral / articles.length * 100}%` }} />}
-            {bearish > 0 && <div className="bg-red-500"    style={{ width: `${bearish / articles.length * 100}%` }} />}
+        {/* Sentiment summary */}
+        {!loading && articles.length > 0 && (
+          <div className="flex items-center gap-3 mt-4 text-sm flex-wrap">
+            <span className="text-white text-xs uppercase tracking-wider font-semibold">Market mood</span>
+            <span className="text-emerald-300 font-medium">{bullish} bullish</span>
+            <span className="text-amber-300 font-medium">{neutral} neutral</span>
+            <span className="text-red-300 font-medium">{bearish} bearish</span>
+            <div className="flex-1 h-2 rounded-full overflow-hidden bg-white/10 flex gap-px min-w-[80px]">
+              {bullish > 0 && <div className="bg-emerald-400" style={{ width: `${bullish / articles.length * 100}%` }} />}
+              {neutral > 0 && <div className="bg-amber-400"   style={{ width: `${neutral / articles.length * 100}%` }} />}
+              {bearish > 0 && <div className="bg-red-400"     style={{ width: `${bearish / articles.length * 100}%` }} />}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* News grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
