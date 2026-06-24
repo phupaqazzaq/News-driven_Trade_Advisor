@@ -88,7 +88,7 @@ export default function VerdictCard({ result, onWatchlistChange, rankInfo }) {
             </div>
             <div>
               <div className="text-white font-bold text-xl">{result.confidence_pct}%</div>
-              <div className="text-slate-500 text-xs">confidence</div>
+              <div className="text-white text-xs">confidence</div>
             </div>
           </div>
 
@@ -116,8 +116,8 @@ export default function VerdictCard({ result, onWatchlistChange, rankInfo }) {
 
       {/* Suggested action */}
       <div className="mt-5 pt-4 border-t border-slate-700/60">
-        <p className="text-sm text-slate-300">
-          <span className="text-slate-500 mr-1">Suggested:</span>
+        <p className="text-sm text-white">
+          <span className="text-white mr-1">Suggested:</span>
           {result.suggested_action}
         </p>
       </div>
