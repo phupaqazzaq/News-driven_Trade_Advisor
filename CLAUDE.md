@@ -197,7 +197,7 @@ Full plan in `v3_plan.md`. What was built:
 - Loading animation replaced plain spinner with money theme: spinning 3D gold coin, 6 floating `$`/`💵`/`₿` particles, 7-bar animated candlestick chart, scrolling ticker tape. Removed "Usually 10–30s" subtext.
 - `index.css` — new keyframes: `coinSpin`, `floatMoney`, `candleGrow`, `tickerScroll`, `viewSlideFromLeft`, `viewSlideFromRight`.
 - `VerdictCard.jsx` — background changed to `bg-slate-900/80 backdrop-blur-sm` for readability over bg image; confidence + suggested text changed to solid white; ETF/Fund/Crypto inline badge added next to ticker name.
-- `AnalystPanel.jsx` — ETF/crypto standalone chip removed; returns null for zero-analyst cases (VerdictCard handles the label).
+- `AnalystPanel.jsx` — ETF/crypto standalone chip removed; returns null for zero-analyst cases (VerdictCard handles the label); background changed to `bg-slate-900/80 backdrop-blur-sm` to match VerdictCard.
 - `MarketNewsFeed.jsx` — greeting subtitle and "Market mood" label changed to solid white for readability.
 - `RankingsPage.jsx` — empty state ("No rankings yet") is now a frosted glass card with a blue "⟳ Run now" button; body text changed to solid white.
 
