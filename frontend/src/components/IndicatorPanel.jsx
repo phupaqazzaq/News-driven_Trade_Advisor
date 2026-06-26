@@ -1,7 +1,7 @@
 const VOTE_STYLE = {
-  1:    { dot: '#34F5A0', text: '#34F5A0', label: 'Bullish' },
-  0:    { dot: '#3DE0E0', text: '#3DE0E0', label: 'Neutral' },
-  '-1': { dot: '#FF8FA0', text: '#FF8FA0', label: 'Bearish' },
+  1:    { dot: '#A7F070', text: '#A7F070', label: 'BULL' },
+  0:    { dot: '#FFCD75', text: '#FFCD75', label: 'NEUT' },
+  '-1': { dot: '#B13E53', text: '#B13E53', label: 'BEAR' },
 }
 
 function fmt(v) {
@@ -20,38 +20,37 @@ export default function IndicatorPanel({ votes }) {
   const total   = votes.length
 
   return (
-    <div className="rounded-3xl p-4 md:p-5 backdrop-blur-sm"
-         style={{ background: 'rgba(14,28,22,0.78)', border: '1px solid var(--bio-border)' }}>
+    <div className="pixel-box p-4 md:p-5" style={{ background: 'var(--px-surface)' }}>
       <div className="flex items-center justify-between mb-3">
-        <h3 className="font-serif text-sm font-semibold" style={{ color: 'var(--bio-text)' }}>
-          Technical Indicators
-        </h3>
-        <div className="flex gap-3 text-xs font-mono">
-          <span style={{ color: '#34F5A0' }}>{bullish} bull</span>
-          <span style={{ color: '#3DE0E0' }}>{neutral} neut</span>
-          <span style={{ color: '#FF8FA0' }}>{bearish} bear</span>
+        <h3 className="font-pixel text-[9px]" style={{ color: 'var(--px-text)' }}>INDICATORS</h3>
+        <div className="flex gap-3 text-sm font-mono">
+          <span style={{ color: '#A7F070' }}>{bullish} BULL</span>
+          <span style={{ color: '#FFCD75' }}>{neutral} NEUT</span>
+          <span style={{ color: '#B13E53' }}>{bearish} BEAR</span>
         </div>
       </div>
 
-      <div className="flex h-1.5 rounded-full overflow-hidden mb-4 gap-px" style={{ background: 'rgba(30,58,44,0.6)' }}>
-        {bullish > 0 && <div style={{ width: `${(bullish/total)*100}%`, background: '#34F5A0', boxShadow: '0 0 8px #34F5A080' }} />}
-        {neutral > 0 && <div style={{ width: `${(neutral/total)*100}%`, background: '#3DE0E0', boxShadow: '0 0 8px #3DE0E080' }} />}
-        {bearish > 0 && <div style={{ width: `${(bearish/total)*100}%`, background: '#FF8FA0', boxShadow: '0 0 8px #FF8FA080' }} />}
+      {/* Distribution bar — segmented */}
+      <div className="flex h-3 mb-4 gap-px">
+        {Array.from({ length: total }, (_, i) => {
+          const color = i < bullish ? '#A7F070' : i < bullish + neutral ? '#FFCD75' : '#B13E53'
+          return <div key={i} className="flex-1" style={{ background: color }} />
+        })}
       </div>
 
       <div className="md:grid md:grid-cols-2 md:gap-x-5">
         {votes.map(v => {
           const s = VOTE_STYLE[v.vote] ?? VOTE_STYLE[0]
           return (
-            <div key={v.name} className="flex items-center gap-3 py-2.5 md:[&:nth-last-child(-n+2)]:border-0"
-                 style={{ borderBottom: '1px solid rgba(30,58,44,0.5)' }}>
-              <div className="w-2 h-2 rounded-full shrink-0" style={{ background: s.dot, boxShadow: `0 0 8px ${s.dot}` }} />
-              <span className="text-xs font-mono w-14 shrink-0" style={{ color: 'var(--bio-dim)' }}>{v.name}</span>
-              <span className="text-sm flex-1 leading-tight" style={{ color: 'var(--bio-text)' }}>{v.label}</span>
+            <div key={v.name} className="flex items-center gap-3 py-2.5"
+                 style={{ borderBottom: '2px solid rgba(86,108,134,0.3)' }}>
+              <div className="w-3 h-3 shrink-0" style={{ background: s.dot }} />
+              <span className="font-mono text-base w-14 shrink-0" style={{ color: 'var(--px-dim)' }}>{v.name}</span>
+              <span className="text-base flex-1 leading-tight" style={{ color: 'var(--px-text)' }}>{v.label}</span>
               {v.value != null && (
-                <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--bio-dim)' }}>{fmt(v.value)}</span>
+                <span className="font-mono text-base tabular-nums" style={{ color: 'var(--px-dim)' }}>{fmt(v.value)}</span>
               )}
-              <span className="text-xs font-medium w-12 text-right" style={{ color: s.text }}>{s.label}</span>
+              <span className="font-pixel text-[8px] w-12 text-right" style={{ color: s.text }}>{s.label}</span>
             </div>
           )
         })}
