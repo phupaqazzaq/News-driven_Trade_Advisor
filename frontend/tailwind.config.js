@@ -4,8 +4,20 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['Fira Code', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        sans:  ['Inter', 'system-ui', 'sans-serif'],
+        mono:  ['VT323', 'Fira Code', 'ui-monospace', 'monospace'],
+        pixel: ['"Press Start 2P"', 'monospace'],
+      },
+      colors: {
+        vapor: {
+          pink:    '#FF71CE',
+          cyan:    '#01CDFE',
+          mint:    '#05FFA1',
+          purple:  '#B967FF',
+          magenta: '#FF355E',
+          bg:      '#0d0015',
+          surface: '#130028',
+        },
       },
     },
   },
