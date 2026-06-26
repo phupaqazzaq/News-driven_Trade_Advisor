@@ -22,7 +22,7 @@ export default function KeyDrivers({ articles }) {
   if (!drivers.length) return null
 
   return (
-    <div className="bg-slate-800 rounded-xl p-5 border border-slate-700">
+    <div className="bg-slate-900/80 backdrop-blur-sm rounded-2xl p-4 md:p-5 border border-slate-700/60">
       <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-4">
         Key News Drivers
       </h3>

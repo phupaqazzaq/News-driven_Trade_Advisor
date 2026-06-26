@@ -56,7 +56,7 @@ export default function AnalystPanel({ analyst, currency, quoteType }) {
   const currPct = rangePct(analyst.target_low != null ? analyst.target_low * 0 + null : null)
 
   return (
-    <div className="rounded-xl border border-slate-700 bg-slate-900/80 backdrop-blur-sm p-5 space-y-4">
+    <div className="rounded-2xl border border-slate-700/60 bg-slate-900/80 backdrop-blur-sm p-4 md:p-5 space-y-4">
 
       {/* Consensus header */}
       <div>

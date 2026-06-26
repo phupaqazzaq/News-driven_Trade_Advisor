@@ -20,15 +20,16 @@ export default function IndicatorPanel({ votes }) {
   const total    = votes.length
 
   return (
-    <div className="bg-slate-800 rounded-xl p-5 border border-slate-700">
+    <div className="bg-slate-900/80 backdrop-blur-sm rounded-2xl p-4 md:p-5 border border-slate-700/60">
+      {/* Header */}
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider">
+        <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-widest">
           Technical Indicators
         </h3>
         <div className="flex gap-3 text-xs">
-          <span className="text-emerald-400">{bullish} bullish</span>
-          <span className="text-amber-400">{neutral} neutral</span>
-          <span className="text-red-400">{bearish} bearish</span>
+          <span className="text-emerald-400 font-mono">{bullish} bull</span>
+          <span className="text-amber-400 font-mono">{neutral} neut</span>
+          <span className="text-red-400 font-mono">{bearish} bear</span>
         </div>
       </div>
 
@@ -45,13 +46,18 @@ export default function IndicatorPanel({ votes }) {
         )}
       </div>
 
-      <div className="space-y-0.5">
+      {/* Indicator rows — single col on mobile, 2-col grid on md+ */}
+      <div className="md:grid md:grid-cols-2 md:gap-x-4 space-y-0 md:space-y-0">
         {votes.map(v => {
           const s = VOTE_STYLE[v.vote] ?? VOTE_STYLE[0]
           return (
-            <div key={v.name} className="flex items-center gap-3 py-1.5 border-b border-slate-700/40 last:border-0">
+            <div
+              key={v.name}
+              className="flex items-center gap-3 py-2.5 border-b border-slate-700/30 last:border-0
+                         md:[&:nth-last-child(-n+2)]:border-0"
+            >
               <div className={`w-2 h-2 rounded-full flex-shrink-0 ${s.dot}`} />
-              <span className="text-slate-400 text-xs font-mono w-14 flex-shrink-0">{v.name}</span>
+              <span className="text-slate-500 text-xs font-mono w-14 flex-shrink-0">{v.name}</span>
               <span className="text-slate-300 text-sm flex-1 leading-tight">{v.label}</span>
               {v.value != null && (
                 <span className="text-slate-600 text-xs font-mono tabular-nums">{fmt(v.value)}</span>

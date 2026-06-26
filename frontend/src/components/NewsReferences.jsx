@@ -38,7 +38,7 @@ export default function NewsReferences({ articles }) {
   }
 
   return (
-    <div className="bg-slate-800 rounded-xl p-5 border border-slate-700">
+    <div className="bg-slate-900/80 backdrop-blur-sm rounded-2xl p-4 md:p-5 border border-slate-700/60">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider">
           All References

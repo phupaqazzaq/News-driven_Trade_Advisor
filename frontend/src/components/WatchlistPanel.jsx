@@ -30,21 +30,23 @@ export default function WatchlistPanel({ onClose, onSelect }) {
   return (
     <>
       {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/50 z-40"
-        onClick={onClose}
-      />
+      <div className="fixed inset-0 bg-black/60 z-40" onClick={onClose} />
 
-      {/* Drawer */}
-      <div className="fixed right-0 top-0 h-full w-full sm:w-80 bg-slate-900 border-l border-slate-700 z-50
-                      flex flex-col shadow-2xl animate-slide-in-right">
-        <div className="flex items-center justify-between p-4 border-b border-slate-700">
+      {/* Drawer — full screen on mobile, 320px on md+ */}
+      <div className="fixed right-0 top-0 h-full w-full md:w-80 bg-[#0a1120] border-l border-slate-800/80
+                      z-50 flex flex-col shadow-2xl animate-slide-in-right">
+        <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-800/80">
           <h2 className="font-semibold text-white">Watchlist</h2>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white text-xl leading-none"
+            className="flex items-center justify-center w-10 h-10 text-slate-500
+                       hover:text-white active:text-white transition-colors cursor-pointer rounded-lg
+                       hover:bg-slate-800"
+            aria-label="Close"
           >
-            ×
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
           </button>
         </div>
 
@@ -54,10 +56,10 @@ export default function WatchlistPanel({ onClose, onSelect }) {
           )}
 
           {!loading && !items.length && (
-            <div className="text-center text-slate-500 text-sm mt-8">
-              <p className="text-3xl mb-2">☆</p>
-              <p>No tickers watched yet.</p>
-              <p className="text-xs mt-1">Click ☆ Watch on any analysis.</p>
+            <div className="text-center text-slate-500 text-sm mt-12 px-6">
+              <p className="text-4xl mb-3 text-slate-700">☆</p>
+              <p className="text-slate-400">No tickers watched yet.</p>
+              <p className="text-xs mt-1 text-slate-600">Tap ☆ Watch on any analysis.</p>
             </div>
           )}
 
@@ -65,18 +67,19 @@ export default function WatchlistPanel({ onClose, onSelect }) {
             <div
               key={item.ticker}
               onClick={() => onSelect(item.ticker)}
-              className="flex items-center justify-between p-3 rounded-lg hover:bg-slate-800
-                         cursor-pointer border border-transparent hover:border-slate-700
-                         transition-colors mb-1"
+              className="flex items-center justify-between px-3 py-3.5 rounded-xl
+                         hover:bg-slate-800/60 active:bg-slate-800 cursor-pointer
+                         border border-transparent hover:border-slate-700/60
+                         transition-colors mb-1 min-h-[56px]"
             >
-              <div>
-                <span className="font-mono font-semibold text-white">{item.ticker}</span>
+              <div className="min-w-0 flex-1 mr-2">
+                <span className="font-mono font-semibold text-white truncate block">{item.ticker}</span>
                 {item.latest_signal ? (
                   <div className="flex items-center gap-2 mt-0.5">
-                    <span className={`text-xs font-medium ${VERDICT_COLOR[item.latest_signal.verdict] ?? 'text-slate-400'}`}>
+                    <span className={`text-xs font-medium truncate ${VERDICT_COLOR[item.latest_signal.verdict] ?? 'text-slate-400'}`}>
                       {item.latest_signal.verdict}
                     </span>
-                    <span className="text-xs text-slate-600">
+                    <span className="text-xs text-slate-600 font-mono shrink-0">
                       {Math.round(item.latest_signal.composite_score * 100)}%
                     </span>
                   </div>
@@ -87,19 +90,23 @@ export default function WatchlistPanel({ onClose, onSelect }) {
 
               <button
                 onClick={(e) => remove(item.ticker, e)}
-                className="text-slate-600 hover:text-red-400 text-lg transition-colors ml-2"
+                className="flex items-center justify-center w-9 h-9 text-slate-700
+                           hover:text-red-400 active:text-red-400 transition-colors rounded-lg
+                           hover:bg-red-400/10 cursor-pointer"
                 title="Remove"
+                aria-label={`Remove ${item.ticker}`}
               >
-                ×
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
               </button>
             </div>
           ))}
         </div>
 
-        <div className="p-3 border-t border-slate-700">
-          <p className="text-xs text-slate-600 text-center">
-            Watchlist tickers auto-refresh hourly
-          </p>
+        <div className="px-4 py-3 border-t border-slate-800/80"
+             style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}>
+          <p className="text-xs text-slate-700 text-center">Auto-refreshes hourly</p>
         </div>
       </div>
     </>

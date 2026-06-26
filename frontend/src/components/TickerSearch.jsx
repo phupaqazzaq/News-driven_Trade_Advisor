@@ -26,48 +26,48 @@ export default function TickerSearch({ onAnalyze, loading }) {
           onChange={e => setValue(e.target.value.toUpperCase())}
           onKeyDown={e => e.key === 'Enter' && submit()}
           placeholder={tab === 'TH'
-            ? 'Enter SET ticker (e.g. KBANK, PTT, ADVANC)'
-            : 'Enter ticker symbol (e.g. SPY, AAPL, BTC-USD)'}
+            ? 'SET ticker — KBANK, PTT, ADVANC…'
+            : 'Ticker symbol — SPY, AAPL, BTC-USD…'}
           disabled={loading}
-          className="flex-1 min-w-0 bg-slate-800 border border-slate-600 rounded-lg px-3 sm:px-4 py-3
-                     text-white placeholder-slate-500 text-sm sm:text-lg font-mono
-                     focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500
-                     disabled:opacity-50"
+          className="flex-1 min-w-0 bg-slate-900/80 border border-slate-700/80 rounded-xl
+                     px-4 py-3.5 text-white placeholder-slate-600 text-base font-mono
+                     focus:outline-none focus:border-blue-500/70 focus:ring-1 focus:ring-blue-500/40
+                     disabled:opacity-50 transition-colors"
         />
         <button
           onClick={submit}
           disabled={loading || !value.trim()}
-          className="shrink-0 px-4 sm:px-6 py-3 bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700
-                     disabled:text-slate-500 text-white font-semibold rounded-lg
-                     transition-colors whitespace-nowrap text-sm sm:text-base"
+          className="shrink-0 min-w-[88px] min-h-[52px] px-5 bg-blue-600 hover:bg-blue-500
+                     active:bg-blue-700 disabled:bg-slate-800 disabled:text-slate-600
+                     text-white font-semibold rounded-xl transition-colors cursor-pointer"
         >
           {loading ? '…' : 'Analyze'}
         </button>
       </div>
 
       {/* Market tabs + quick picks — scrollable on mobile */}
-      <div className="flex items-center gap-1 mt-3 overflow-x-auto pb-1 scrollbar-none">
+      <div className="flex items-center gap-1.5 mt-3 overflow-x-auto pb-1 scrollbar-none">
         {['US', 'TH'].map(t => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`shrink-0 text-xs px-2.5 py-1 rounded font-medium transition-colors border
+            className={`shrink-0 text-xs px-3 py-1.5 rounded-lg font-medium transition-colors border cursor-pointer
               ${tab === t
-                ? 'bg-blue-600/20 border-blue-500 text-blue-300'
-                : 'bg-slate-800 border-slate-700 text-slate-500 hover:text-slate-300'}`}
+                ? 'bg-blue-600/20 border-blue-500/60 text-blue-300'
+                : 'bg-slate-800/60 border-slate-700/60 text-slate-500 hover:text-slate-300'}`}
           >
             {t === 'TH' ? '🇹🇭 Thai SET' : '🇺🇸 US'}
           </button>
         ))}
-        <span className="shrink-0 text-xs text-slate-600 ml-2">Try:</span>
+        <span className="shrink-0 text-xs text-slate-700 ml-1">Try:</span>
         {picks.map(s => (
           <button
             key={s}
             onClick={() => { setValue(s); onAnalyze(s) }}
             disabled={loading}
-            className="shrink-0 text-xs text-slate-400 hover:text-blue-400 font-mono
-                       bg-slate-800 hover:bg-slate-700 px-2 py-0.5 rounded
-                       border border-slate-700 transition-colors disabled:opacity-40"
+            className="shrink-0 text-xs text-slate-500 hover:text-blue-400 font-mono
+                       bg-slate-800/50 hover:bg-slate-800 px-2.5 py-1 rounded-lg
+                       border border-slate-700/50 transition-colors disabled:opacity-40 cursor-pointer"
           >
             {s}
           </button>

@@ -22,18 +22,13 @@ const LOADING_STEPS = [
   'Computing composite score…',
 ]
 
-// Ticker tape shown below the loading coin
 const TICKER_TAPE = 'AAPL +1.2%  NVDA +3.4%  BTC +2.1%  SPY +0.8%  TSLA -0.6%  AMZN +1.9%  GOOGL +0.5%  META +2.3%  QQQ +1.1%  ETH +4.2%  '
-
 const MONEY_PARTICLES = ['$', '$', '💵', '$', '₿', '$']
 
 function MoneyLoader({ step }) {
   return (
     <div className="flex flex-col items-center justify-center py-20 gap-6 select-none">
-
-      {/* Coin + floating particles */}
       <div className="relative flex items-end justify-center w-36 h-32">
-        {/* Floating money particles */}
         {MONEY_PARTICLES.map((p, i) => (
           <span
             key={i}
@@ -48,12 +43,9 @@ function MoneyLoader({ step }) {
             {p}
           </span>
         ))}
-
-        {/* Spinning gold coin */}
         <div style={{ perspective: '280px' }}>
           <div
-            className="w-20 h-20 rounded-full flex items-center justify-center
-                       text-3xl font-black text-yellow-900"
+            className="w-20 h-20 rounded-full flex items-center justify-center text-3xl font-black text-yellow-900"
             style={{
               background: 'radial-gradient(circle at 35% 30%, #FFE066, #FFB300 55%, #CC8800)',
               boxShadow: '0 0 28px rgba(255,179,0,0.55), 0 4px 12px rgba(0,0,0,0.4), inset 0 -4px 8px rgba(0,0,0,0.2)',
@@ -66,7 +58,6 @@ function MoneyLoader({ step }) {
         </div>
       </div>
 
-      {/* Mini candlestick bars */}
       <div className="flex items-end gap-1.5 h-10">
         {[28, 20, 38, 16, 32, 22, 40].map((h, i) => (
           <div
@@ -81,7 +72,6 @@ function MoneyLoader({ step }) {
         ))}
       </div>
 
-      {/* Ticker tape */}
       <div className="w-full max-w-sm overflow-hidden rounded-lg bg-slate-900/70 border border-slate-700/50 py-1.5">
         <div
           className="flex gap-0 whitespace-nowrap text-xs font-mono text-emerald-400"
@@ -92,7 +82,6 @@ function MoneyLoader({ step }) {
         </div>
       </div>
 
-      {/* Step label */}
       <div className="text-center">
         <p key={step} className="text-slate-200 text-sm font-medium animate-fade">
           {LOADING_STEPS[step]}
@@ -104,6 +93,31 @@ function MoneyLoader({ step }) {
 
 // NAV_ORDER decides slide direction: higher index = comes from right
 const NAV_ORDER = { analysis: 0, rankings: 1 }
+
+// Bottom nav SVG icons — inline, no library needed
+function IconChart() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+    </svg>
+  )
+}
+function IconBars() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="18" y1="20" x2="18" y2="10" />
+      <line x1="12" y1="20" x2="12" y2="4" />
+      <line x1="6"  y1="20" x2="6"  y2="14" />
+    </svg>
+  )
+}
+function IconStar({ filled }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+    </svg>
+  )
+}
 
 export default function App() {
   const [result, setResult] = useState(null)
@@ -137,7 +151,7 @@ export default function App() {
     setError(null)
     setResult(null)
     setRankInfo(null)
-    prevViewRef.current = view  // keep slide direction consistent when forced back
+    prevViewRef.current = view
     setView('analysis')
     try {
       const data = await api.analyze(ticker)
@@ -161,112 +175,89 @@ export default function App() {
     <div className="min-h-screen text-white">
       <ImageBackground />
 
-      {/* Header */}
-      <header className="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6">
+      {/* ── Header ── */}
+      <header className="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800/80">
+        <div className="max-w-7xl mx-auto px-4 md:px-6">
+          <div className="flex items-center justify-between h-14">
 
-          {/* Top row: brand + desktop nav + watchlist */}
-          <div className="flex items-center justify-between py-3">
-            <div className="flex items-center gap-2">
-              <span className="text-base sm:text-xl font-bold whitespace-nowrap">📈 Trade Advisor</span>
-              <span className="hidden sm:inline text-xs text-slate-500 bg-slate-800 px-2 py-0.5 rounded font-mono">BETA</span>
+            {/* Brand */}
+            <div className="flex items-center gap-2.5">
+              <span className="text-lg font-bold tracking-tight">📈 Trade Advisor</span>
+              <span className="text-xs text-slate-500 bg-slate-800 px-2 py-0.5 rounded font-mono">BETA</span>
             </div>
 
-            {/* Desktop nav (hidden on mobile) */}
-            <nav className="hidden sm:flex items-center gap-2">
+            {/* Desktop + tablet nav (md and up) */}
+            <nav className="hidden md:flex items-center gap-1.5">
               <button
                 onClick={() => switchView('analysis')}
-                className={`text-sm px-3 py-1.5 rounded-lg border transition-colors
+                className={`text-sm px-3 py-2 rounded-lg border transition-colors cursor-pointer
                   ${view === 'analysis'
-                    ? 'bg-blue-600/20 border-blue-500 text-blue-300'
-                    : 'border-slate-700 text-slate-400 hover:border-slate-500 hover:text-white'}`}
+                    ? 'bg-blue-600/20 border-blue-500/60 text-blue-300'
+                    : 'border-slate-700 text-slate-400 hover:border-slate-600 hover:text-white'}`}
               >
                 Analysis
               </button>
               <button
                 onClick={() => switchView('rankings')}
-                className={`text-sm px-3 py-1.5 rounded-lg border transition-colors
+                className={`text-sm px-3 py-2 rounded-lg border transition-colors cursor-pointer
                   ${view === 'rankings'
-                    ? 'bg-blue-600/20 border-blue-500 text-blue-300'
-                    : 'border-slate-700 text-slate-400 hover:border-slate-500 hover:text-white'}`}
+                    ? 'bg-blue-600/20 border-blue-500/60 text-blue-300'
+                    : 'border-slate-700 text-slate-400 hover:border-slate-600 hover:text-white'}`}
               >
-                📊 Rankings
+                Rankings
               </button>
               <button
                 onClick={() => setShowWatchlist(true)}
                 className="text-sm text-slate-400 hover:text-white flex items-center gap-1.5
-                           px-3 py-1.5 rounded-lg border border-slate-700 hover:border-slate-500 transition-colors"
+                           px-3 py-2 rounded-lg border border-slate-700 hover:border-slate-600
+                           transition-colors cursor-pointer"
               >
-                ☆ Watchlist
+                Watchlist
               </button>
             </nav>
 
-            {/* Mobile watchlist icon only */}
+            {/* Mobile watchlist button (md and below) */}
             <button
               onClick={() => setShowWatchlist(true)}
-              className="sm:hidden text-slate-400 hover:text-white p-2 text-xl leading-none"
+              className="md:hidden flex items-center justify-center w-10 h-10 text-slate-400
+                         hover:text-white active:text-white transition-colors cursor-pointer"
+              aria-label="Open watchlist"
             >
-              ☆
+              <IconStar />
             </button>
           </div>
-
-          {/* Mobile bottom tab bar */}
-          <div className="flex sm:hidden border-t border-slate-800">
-            <button
-              onClick={() => switchView('analysis')}
-              className={`flex-1 text-xs py-2 text-center transition-colors border-b-2
-                ${view === 'analysis'
-                  ? 'text-blue-300 border-blue-500'
-                  : 'text-slate-500 border-transparent hover:text-slate-300'}`}
-            >
-              Analysis
-            </button>
-            <button
-              onClick={() => switchView('rankings')}
-              className={`flex-1 text-xs py-2 text-center transition-colors border-b-2
-                ${view === 'rankings'
-                  ? 'text-blue-300 border-blue-500'
-                  : 'text-slate-500 border-transparent hover:text-slate-300'}`}
-            >
-              📊 Rankings
-            </button>
-          </div>
-
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
+      {/* ── Main content ── */}
+      <main className="max-w-7xl mx-auto px-3 md:px-6 py-5 md:py-8 pb-bottom-nav md:!pb-8">
 
-        {/* View container — key change triggers slide animation */}
+        {/* View container — key prop triggers slide animation */}
         <div key={view} className={slideClass}>
 
-          {/* ── Rankings ── */}
+          {/* Rankings view */}
           {view === 'rankings' && (
             <RankingsPage onSelectTicker={handleRankingSelect} />
           )}
 
-          {/* ── Analysis ── */}
+          {/* Analysis view */}
           {view === 'analysis' && (
             <>
-              {/* Search */}
-              <div className="mb-8">
+              <div className="mb-6 md:mb-8">
                 <TickerSearch onAnalyze={analyze} loading={loading} />
               </div>
 
-              {/* Money loader */}
               {loading && <MoneyLoader step={loadingStep} />}
 
-              {/* Error */}
               {error && !loading && (
                 <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-5 text-red-400 max-w-xl mx-auto text-center">
-                  <p className="text-lg mb-1">⚠ Analysis failed</p>
+                  <p className="text-lg mb-1">Analysis failed</p>
                   <p className="text-sm text-red-300/80">{error}</p>
                 </div>
               )}
 
-              {/* Dashboard */}
               {result && !loading && (
-                <div className="space-y-5 animate-fade-in">
+                <div className="space-y-4 md:space-y-5 animate-fade-in">
                   <VerdictCard
                     result={result}
                     onWatchlistChange={() => {}}
@@ -277,12 +268,12 @@ export default function App() {
                     currency={result.currency}
                     quoteType={result.quote_type}
                   />
-                  <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
-                    <div className="lg:col-span-3 space-y-5">
+                  <div className="grid grid-cols-1 md:grid-cols-5 gap-4 md:gap-5">
+                    <div className="md:col-span-3 space-y-4 md:space-y-5">
                       <PriceChart ticker={result.ticker} currency={result.currency} />
                       <IndicatorPanel votes={result.technical?.votes} />
                     </div>
-                    <div className="lg:col-span-2 space-y-5">
+                    <div className="md:col-span-2 space-y-4 md:space-y-5">
                       <KeyDrivers articles={result.articles} />
                       <NewsReferences articles={result.articles} />
                     </div>
@@ -293,12 +284,46 @@ export default function App() {
                 </div>
               )}
 
-              {/* Landing */}
               {!result && !loading && !error && <MarketNewsFeed />}
             </>
           )}
         </div>
       </main>
+
+      {/* ── Mobile bottom nav (hidden on md+) ── */}
+      <nav
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30
+                   bg-[#0a1120]/97 backdrop-blur-md border-t border-slate-800/80
+                   grid grid-cols-3"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+      >
+        <button
+          onClick={() => switchView('analysis')}
+          className={`flex flex-col items-center justify-center gap-1 py-3 min-h-[52px]
+                      transition-colors cursor-pointer
+                      ${view === 'analysis' ? 'text-blue-400' : 'text-slate-500 active:text-slate-300'}`}
+        >
+          <IconChart />
+          <span className="text-[10px] font-medium tracking-wide">Analysis</span>
+        </button>
+        <button
+          onClick={() => switchView('rankings')}
+          className={`flex flex-col items-center justify-center gap-1 py-3 min-h-[52px]
+                      transition-colors cursor-pointer
+                      ${view === 'rankings' ? 'text-blue-400' : 'text-slate-500 active:text-slate-300'}`}
+        >
+          <IconBars />
+          <span className="text-[10px] font-medium tracking-wide">Rankings</span>
+        </button>
+        <button
+          onClick={() => setShowWatchlist(true)}
+          className="flex flex-col items-center justify-center gap-1 py-3 min-h-[52px]
+                     text-slate-500 active:text-slate-300 transition-colors cursor-pointer"
+        >
+          <IconStar />
+          <span className="text-[10px] font-medium tracking-wide">Watchlist</span>
+        </button>
+      </nav>
 
       {/* Watchlist drawer */}
       {showWatchlist && (
