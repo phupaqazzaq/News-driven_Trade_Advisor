@@ -198,7 +198,7 @@ Full multi-device redesign targeting iPhone 15 Plus (430px), iPad Pro 11" (834px
 - `IndicatorPanel.jsx` — `rounded-2xl`; indicator rows use `md:grid md:grid-cols-2` so iPad/desktop shows 2-column layout
 - `RankingsPage.jsx` — **mobile: card rows** (`md:hidden`) with 44px+ touch targets and chevron; **desktop/tablet: table** (`hidden md:block`); both have skeleton loading states; market tabs min-h 44px
 - `TickerSearch.jsx` — input `rounded-xl`, `py-3.5` (52px height, touch-friendly); Analyze button `min-h-[52px]`; placeholder text simplified
-- `WatchlistPanel.jsx` — `w-full md:w-80`; close/remove buttons use inline SVG icons (no text `×`); row min-height 56px; footer respects `env(safe-area-inset-bottom)`; background `bg-[#0a1120]`
+- `WatchlistPanel.jsx` — `w-full md:w-80`; close/remove buttons use inline SVG icons (no text `×`); row min-height 56px; footer respects `env(safe-area-inset-bottom)`; background `bg-[#0a1120]`; ticker text container uses `min-w-0 flex-1` + `truncate` on verdict label to fix iPhone overflow (`SELL / AVOID` was busting row width)
 - `MarketNewsFeed.jsx` — greeting card uses `bg-slate-900/70` (no more black/50); mood bar uses `bg-slate-800`; news grid `grid-cols-1 md:grid-cols-2 lg:grid-cols-3`; cards `rounded-2xl`
 - `AnalystPanel.jsx`, `KeyDrivers.jsx`, `NewsReferences.jsx` — `rounded-2xl`, `border-slate-700/60`, consistent `bg-slate-900/80 backdrop-blur-sm` surface
 
