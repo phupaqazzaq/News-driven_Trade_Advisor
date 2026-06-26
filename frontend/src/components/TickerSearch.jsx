@@ -25,43 +25,43 @@ export default function TickerSearch({ onAnalyze, loading }) {
           value={value}
           onChange={e => setValue(e.target.value.toUpperCase())}
           onKeyDown={e => e.key === 'Enter' && submit()}
-          placeholder={tab === 'TH' ? '> SET TICKER…' : '> TICKER SYMBOL…'}
+          placeholder={tab === 'TH' ? 'SET ticker — KBANK, PTT…' : 'Ticker — SPY, AAPL, BTC-USD…'}
           disabled={loading}
-          className="flex-1 min-w-0 pixel-inset px-4 py-3.5 text-lg font-mono outline-none disabled:opacity-50"
-          style={{ background: 'var(--px-bg)', color: 'var(--px-green)', caretColor: 'var(--px-green)' }}
-          onFocus={e => e.target.style.borderColor = 'var(--px-green)'}
-          onBlur={e  => e.target.style.borderColor = 'var(--px-border)'}
+          className="flex-1 min-w-0 rounded-2xl px-4 py-3.5 text-base font-mono outline-none disabled:opacity-50 transition-colors"
+          style={{ background: 'rgba(14,28,22,0.85)', border: '1px solid var(--bio-border)', color: 'var(--bio-text)', caretColor: '#34F5A0' }}
+          onFocus={e => { e.target.style.borderColor = 'rgba(52,245,160,0.6)'; e.target.style.boxShadow = '0 0 0 3px rgba(52,245,160,0.12)' }}
+          onBlur={e  => { e.target.style.borderColor = 'var(--bio-border)'; e.target.style.boxShadow = 'none' }}
         />
         <button
           onClick={submit}
           disabled={loading || !value.trim()}
-          className="shrink-0 min-w-[96px] min-h-[52px] px-5 font-pixel text-[10px] transition-none cursor-pointer disabled:opacity-40 pixel-box"
+          className="shrink-0 min-w-[96px] min-h-[52px] px-5 font-semibold rounded-2xl transition-all cursor-pointer disabled:opacity-40"
           style={{
-            background: loading || !value.trim() ? 'var(--px-surface)' : 'var(--px-blue)',
-            color: loading || !value.trim() ? 'var(--px-dim)' : 'var(--px-bg)',
-            borderColor: loading || !value.trim() ? 'var(--px-border)' : 'var(--px-cyan)',
+            background: loading || !value.trim() ? 'rgba(30,58,44,0.6)' : 'linear-gradient(135deg, #34F5A0, #3DE0E0)',
+            color: loading || !value.trim() ? 'var(--bio-dim)' : '#07110D',
+            boxShadow: loading || !value.trim() ? 'none' : '0 0 24px rgba(52,245,160,0.3)',
           }}>
-          {loading ? '...' : 'ANALYZE'}
+          {loading ? '…' : 'Analyze'}
         </button>
       </div>
 
       <div className="flex items-center gap-1.5 mt-3 overflow-x-auto pb-1 scrollbar-none">
         {['US', 'TH'].map(t => (
           <button key={t} onClick={() => setTab(t)}
-            className="shrink-0 font-pixel text-[8px] px-3 py-2 transition-none cursor-pointer"
+            className="shrink-0 text-xs px-3 py-1.5 rounded-full font-medium transition-colors cursor-pointer"
             style={tab === t
-              ? { background: 'var(--px-blue)', color: 'var(--px-bg)', border: '2px solid var(--px-cyan)' }
-              : { background: 'var(--px-surface)', color: 'var(--px-muted)', border: '2px solid var(--px-border)' }}>
-            {t === 'TH' ? '🇹🇭 SET' : '🇺🇸 US'}
+              ? { background: 'rgba(52,245,160,0.12)', border: '1px solid rgba(52,245,160,0.5)', color: 'var(--bio-green)' }
+              : { background: 'rgba(30,58,44,0.5)', border: '1px solid var(--bio-border)', color: 'var(--bio-muted)' }}>
+            {t === 'TH' ? '🇹🇭 Thai SET' : '🇺🇸 US'}
           </button>
         ))}
-        <span className="shrink-0 font-pixel text-[8px] ml-1" style={{ color: 'var(--px-dim)' }}>TRY:</span>
+        <span className="shrink-0 text-xs ml-1" style={{ color: 'var(--bio-dim)' }}>Try:</span>
         {picks.map(s => (
           <button key={s} onClick={() => { setValue(s); onAnalyze(s) }} disabled={loading}
-            className="shrink-0 text-base font-mono px-2.5 py-0.5 transition-none disabled:opacity-40 cursor-pointer"
-            style={{ background: 'var(--px-surface)', border: '2px solid var(--px-border)', color: 'var(--px-muted)' }}
-            onMouseEnter={e => { e.target.style.color = 'var(--px-cyan)'; e.target.style.borderColor = 'var(--px-cyan)' }}
-            onMouseLeave={e => { e.target.style.color = 'var(--px-muted)'; e.target.style.borderColor = 'var(--px-border)' }}>
+            className="shrink-0 text-xs font-mono px-2.5 py-1 rounded-full transition-colors disabled:opacity-40 cursor-pointer"
+            style={{ background: 'rgba(30,58,44,0.4)', border: '1px solid var(--bio-border)', color: 'var(--bio-muted)' }}
+            onMouseEnter={e => { e.target.style.color = 'var(--bio-cyan)'; e.target.style.borderColor = 'rgba(61,224,224,0.4)' }}
+            onMouseLeave={e => { e.target.style.color = 'var(--bio-muted)'; e.target.style.borderColor = 'var(--bio-border)' }}>
             {s}
           </button>
         ))}

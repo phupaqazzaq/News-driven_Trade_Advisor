@@ -223,12 +223,12 @@ Full multi-device redesign targeting iPhone 15 Plus (430px), iPad Pro 11" (834px
 - `RankingsPage.jsx` — empty state ("No rankings yet") is now a frosted glass card with a blue "⟳ Run now" button; body text changed to solid white.
 
 ## Theme experiments — design system explorations
-Several full-app visual restyles were built using the `ui-ux-pro-max` skill, each on its own branch (all 16 frontend files rewritten per theme). `main` currently ships the **Pixel Art / retro 8-bit** theme.
+Several full-app visual restyles were built using the `ui-ux-pro-max` skill, each on its own branch (all 16 frontend files rewritten per theme). `main` currently ships the **Biomimetic / Organic 2.0** theme.
 
 | Theme | State | Branch | Tag | Notes |
 |---|---|---|---|---|
-| **Pixel Art / retro 8-bit** | ✅ **LIVE on main + Railway** | `pixel-retro` | — | NES "Sweetie 16" palette on `#1A1C2C`; Press Start 2P headers + VT323 body; hard pixel-shadow borders w/ zero border-radius (signature); segmented LCD-style score bars; green/yellow/red traffic-light verdicts; CRT scanline overlay + blinking cursor; `image-rendering: pixelated`; pixel starfield bg. Built with Opus 4.8. |
-| Biomimetic / Organic 2.0 | preserved | `biomimetic-organic` | — | Deep forest-abyss `#07110D`; bioluminescent palette (chlorophyll-green=BUY, cyan=WAIT, cellular-pink=SELL); morphing/drifting blob background + breathing verdict badge (signature); Lora serif + Raleway; `rounded-3xl` organic corners. Built with Opus 4.8. |
+| **Biomimetic / Organic 2.0** | ✅ **LIVE on main + Railway** | `biomimetic-organic` | — | Deep forest-abyss `#07110D`; bioluminescent palette (chlorophyll-green=BUY, cyan=WAIT, cellular-pink=SELL); morphing/drifting blob background + breathing verdict badge (signature); Lora serif + Raleway; `rounded-3xl` organic corners. Built with Opus 4.8. |
+| Pixel Art / retro 8-bit | preserved | `pixel-retro` | — | NES "Sweetie 16" palette on `#1A1C2C`; Press Start 2P headers + VT323 body; hard pixel-shadow borders w/ zero border-radius (signature); segmented LCD-style score bars; green/yellow/red traffic-light verdicts; CRT scanline overlay + blinking cursor; `image-rendering: pixelated`; pixel starfield bg. Built with Opus 4.8. |
 | OLED dark fintech | rollback point | — | `weeb-theme` | The pre-experiment baseline style (was tagged `beta-0.2`, renamed to `weeb-theme`). `git checkout weeb-theme` to recover. Commit `c500e64`. |
 | Vaporwave | preserved | `vaporwave-design` | `vaporwave-1.0` | Pink/cyan/mint, perspective grid, VHS scanlines, Press Start 2P + VT323. |
 | Swiss Modernism 2.0 | preserved | `swiss-modern` | — | Gold `#F59E0B` accent on `#0F172A`, strict 1px grid lines, uppercase tracking-widest, no glows. |

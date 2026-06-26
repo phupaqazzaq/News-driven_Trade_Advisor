@@ -24,25 +24,26 @@ const LOADING_STEPS = [
 const TICKER_TAPE = 'AAPL +1.2%  NVDA +3.4%  BTC +2.1%  SPY +0.8%  TSLA -0.6%  AMZN +1.9%  GOOGL +0.5%  META +2.3%  QQQ +1.1%  ETH +4.2%  '
 const MONEY_PARTICLES = ['$', '$', '💵', '$', '₿', '$']
 
-// ── Pixel background: tiled grid + blinking arcade stars ──
-function PixelBackground() {
-  const stars = [
-    { top: '12%', left: '18%', c: '#73EFF7', d: 0 },   { top: '24%', left: '78%', c: '#FFCD75', d: 0.4 },
-    { top: '40%', left: '8%',  c: '#A7F070', d: 0.9 },  { top: '62%', left: '88%', c: '#41A6F6', d: 0.2 },
-    { top: '74%', left: '30%', c: '#73EFF7', d: 0.6 },  { top: '18%', left: '52%', c: '#F4F4F4', d: 1.1 },
-    { top: '84%', left: '64%', c: '#FFCD75', d: 0.3 },  { top: '52%', left: '44%', c: '#A7F070', d: 0.7 },
+// ── Biomimetic background: morphing bioluminescent cells that breathe + drift ──
+function BiomimeticBackground() {
+  const blobs = [
+    { color: 'rgba(52,245,160,0.16)',  size: 460, top: '-8%',  left: '-6%',  dur: 22, mdur: 16 },
+    { color: 'rgba(61,224,224,0.12)',  size: 380, top: '40%',  left: '70%',  dur: 28, mdur: 20 },
+    { color: 'rgba(255,143,160,0.10)', size: 300, top: '72%',  left: '8%',   dur: 25, mdur: 18 },
+    { color: 'rgba(52,245,160,0.09)',  size: 240, top: '12%',  left: '52%',  dur: 30, mdur: 22 },
   ]
   return (
-    <div className="fixed inset-0 overflow-hidden" style={{ zIndex: -10, background: 'var(--px-bg)' }}>
-      <div className="absolute inset-0" style={{
-        backgroundImage: 'linear-gradient(rgba(86,108,134,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(86,108,134,0.08) 1px, transparent 1px)',
-        backgroundSize: '32px 32px',
-      }} />
-      {stars.map((s, i) => (
-        <span key={i} className="absolute" style={{
-          top: s.top, left: s.left, width: 4, height: 4, background: s.c,
-          animation: `starBlink ${2 + (i % 3)}s steps(2) ${s.d}s infinite`,
-        }} />
+    <div className="fixed inset-0 overflow-hidden" style={{ zIndex: -10, background: 'var(--bio-bg)' }}>
+      <div className="absolute inset-0"
+           style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(52,245,160,0.05) 0%, transparent 55%)' }} />
+      {blobs.map((b, i) => (
+        <div key={i} className="absolute"
+             style={{
+               top: b.top, left: b.left, width: b.size, height: b.size,
+               background: b.color,
+               filter: 'blur(60px)',
+               animation: `blobMorph ${b.mdur}s var(--morph-ease) infinite, drift ${b.dur}s ease-in-out infinite`,
+             }} />
       ))}
     </div>
   )
@@ -53,19 +54,21 @@ function MoneyLoader({ step }) {
     <div className="flex flex-col items-center justify-center py-20 gap-6 select-none">
       <div className="relative flex items-end justify-center w-36 h-32">
         {MONEY_PARTICLES.map((p, i) => (
-          <span key={i} className="absolute font-mono font-bold text-base pointer-events-none"
+          <span key={i} className="absolute font-mono font-bold text-sm pointer-events-none"
             style={{
-              color: ['#A7F070','#41A6F6','#B13E53','#A7F070','#FFCD75','#73EFF7'][i],
+              color: ['#34F5A0','#3DE0E0','#FF8FA0','#34F5A0','#3DE0E0','#34F5A0'][i],
               bottom: '28px', left: `${8 + i * 15}%`,
-              animation: 'floatMoney 1.9s steps(6) infinite',
+              animation: 'floatMoney 1.9s ease-out infinite',
               animationDelay: `${i * 0.32}s`,
             }}>{p}</span>
         ))}
         <div style={{ perspective: '280px' }}>
-          <div className="w-20 h-20 flex items-center justify-center text-3xl font-black text-px-bg pixel-box"
+          <div className="w-20 h-20 flex items-center justify-center text-3xl font-black text-[#07110D]"
                style={{
-                 background: '#FFCD75', color: '#1A1C2C',
-                 animation: 'coinSpin 1.1s steps(8) infinite',
+                 background: 'radial-gradient(circle at 35% 30%, #5BFFB8, #34F5A0 55%, #1FB87A)',
+                 boxShadow: '0 0 32px rgba(52,245,160,0.5), inset 0 -4px 8px rgba(0,0,0,0.2)',
+                 borderRadius: '42% 58% 63% 37% / 41% 44% 56% 59%',
+                 animation: 'coinSpin 1.1s linear infinite, blobMorph 6s var(--morph-ease) infinite',
                  transformStyle: 'preserve-3d',
                }}>$</div>
         </div>
@@ -73,25 +76,25 @@ function MoneyLoader({ step }) {
 
       <div className="flex items-end gap-1.5 h-10">
         {[28, 20, 38, 16, 32, 22, 40].map((h, i) => (
-          <div key={i} className="w-3 origin-bottom"
+          <div key={i} className="w-3 rounded-full origin-bottom"
                style={{
                  height: `${h}px`,
-                 background: i % 2 === 0 ? '#A7F070' : '#B13E53',
-                 animation: `candleGrow ${0.55 + i * 0.1}s steps(3) ${i * 0.08}s infinite alternate`,
+                 background: i % 2 === 0 ? '#34F5A0' : '#FF8FA0',
+                 animation: `candleGrow ${0.55 + i * 0.1}s ease-in-out ${i * 0.08}s infinite alternate`,
                }} />
         ))}
       </div>
 
-      <div className="w-full max-w-sm overflow-hidden pixel-box py-1.5" style={{ background: 'var(--px-surface)' }}>
-        <div className="flex whitespace-nowrap text-base font-mono"
-             style={{ animation: 'tickerScroll 10s linear infinite', color: 'var(--px-green)' }}>
+      <div className="w-full max-w-sm overflow-hidden rounded-2xl py-1.5"
+           style={{ background: 'rgba(14,28,22,0.7)', border: '1px solid var(--bio-border)' }}>
+        <div className="flex whitespace-nowrap text-xs font-mono"
+             style={{ animation: 'tickerScroll 10s linear infinite', color: 'var(--bio-green)' }}>
           <span className="px-2">{TICKER_TAPE}</span>
           <span className="px-2">{TICKER_TAPE}</span>
         </div>
       </div>
 
-      <p key={step} className="font-pixel text-[10px] leading-relaxed animate-fade cursor-blink"
-         style={{ color: 'var(--px-cyan)' }}>
+      <p key={step} className="text-sm font-medium animate-fade" style={{ color: 'var(--bio-muted)' }}>
         {LOADING_STEPS[step]}
       </p>
     </div>
@@ -102,21 +105,21 @@ const NAV_ORDER = { analysis: 0, rankings: 1 }
 
 function IconChart() {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter" shapeRendering="crispEdges">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
     </svg>
   )
 }
 function IconBars() {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter" shapeRendering="crispEdges">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" />
     </svg>
   )
 }
 function IconStar() {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter" shapeRendering="crispEdges">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
     </svg>
   )
@@ -168,50 +171,51 @@ export default function App() {
   const handleRankingSelect = (ticker) => { switchView('analysis'); analyze(ticker) }
 
   const navItemStyle = (active) => active
-    ? { color: 'var(--px-bg)', background: 'var(--px-blue)', border: '2px solid var(--px-cyan)' }
-    : { color: 'var(--px-muted)', background: 'var(--px-surface)', border: '2px solid var(--px-border)' }
+    ? { color: 'var(--bio-green)', background: 'rgba(52,245,160,0.1)', border: '1px solid rgba(52,245,160,0.4)' }
+    : { color: 'var(--bio-muted)', border: '1px solid var(--bio-border)' }
 
   return (
-    <div className="min-h-screen" style={{ color: 'var(--px-text)' }}>
-      <PixelBackground />
+    <div className="min-h-screen" style={{ color: 'var(--bio-text)' }}>
+      <BiomimeticBackground />
 
       {/* ── Header ── */}
-      <header className="sticky top-0 z-30"
-              style={{ background: 'var(--px-bg)', borderBottom: '2px solid var(--px-border)' }}>
+      <header className="sticky top-0 z-30 backdrop-blur-md"
+              style={{ background: 'rgba(7,17,13,0.88)', borderBottom: '1px solid var(--bio-border)' }}>
         <div className="max-w-7xl mx-auto px-4 md:px-6">
-          <div className="flex items-center justify-between h-16">
+          <div className="flex items-center justify-between h-14">
 
             {/* Brand */}
             <div className="flex items-center gap-2.5">
-              <span className="inline-block" style={{ width: 12, height: 12, background: 'var(--px-green)', boxShadow: '0 0 0 2px var(--px-bg), 0 0 0 4px var(--px-green)' }} />
-              <span className="font-pixel text-xs md:text-sm" style={{ color: 'var(--px-text)' }}>
-                TRADE ADVISOR
+              <span className="w-2.5 h-2.5 rounded-full animate-breathe"
+                    style={{ background: 'var(--bio-green)', boxShadow: '0 0 12px var(--bio-green)' }} />
+              <span className="font-serif text-lg font-semibold tracking-tight" style={{ color: 'var(--bio-text)' }}>
+                Trade Advisor
               </span>
-              <span className="font-pixel text-[8px] px-1.5 py-1"
-                    style={{ color: 'var(--px-yellow)', border: '2px solid var(--px-yellow)' }}>
-                BETA
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full"
+                    style={{ color: 'var(--bio-green)', border: '1px solid rgba(52,245,160,0.4)', background: 'rgba(52,245,160,0.08)' }}>
+                beta
               </span>
             </div>
 
             {/* Desktop nav */}
-            <nav className="hidden md:flex items-center gap-2">
-              {[{ id: 'analysis', label: 'ANALYSIS' }, { id: 'rankings', label: 'RANKINGS' }].map(item => (
+            <nav className="hidden md:flex items-center gap-1.5">
+              {[{ id: 'analysis', label: 'Analysis' }, { id: 'rankings', label: 'Rankings' }].map(item => (
                 <button key={item.id} onClick={() => switchView(item.id)}
-                  className="font-pixel text-[9px] px-3 py-2.5 transition-none cursor-pointer"
+                  className="text-sm px-4 py-2 rounded-full transition-colors cursor-pointer font-medium"
                   style={navItemStyle(view === item.id)}>
                   {item.label}
                 </button>
               ))}
               <button onClick={() => setShowWatchlist(true)}
-                className="font-pixel text-[9px] px-3 py-2.5 transition-none cursor-pointer"
+                className="text-sm px-4 py-2 rounded-full transition-colors cursor-pointer font-medium"
                 style={navItemStyle(false)}>
-                WATCHLIST
+                Watchlist
               </button>
             </nav>
 
             <button onClick={() => setShowWatchlist(true)}
               className="md:hidden flex items-center justify-center w-10 h-10 cursor-pointer"
-              style={{ color: 'var(--px-muted)' }}>
+              style={{ color: 'var(--bio-muted)' }}>
               <IconStar />
             </button>
           </div>
@@ -233,10 +237,10 @@ export default function App() {
               {loading && <MoneyLoader step={loadingStep} />}
 
               {error && !loading && (
-                <div className="max-w-xl mx-auto text-center p-5 pixel-box"
-                     style={{ background: 'var(--px-surface)', borderColor: 'var(--px-red)', color: 'var(--px-red)' }}>
-                  <p className="font-pixel text-xs mb-2">ANALYSIS FAILED</p>
-                  <p className="text-base" style={{ color: 'var(--px-muted)' }}>{error}</p>
+                <div className="max-w-xl mx-auto text-center p-5 rounded-3xl"
+                     style={{ background: 'rgba(255,143,160,0.08)', border: '1px solid rgba(255,143,160,0.3)', color: 'var(--bio-pink)' }}>
+                  <p className="font-serif text-lg mb-1">Analysis failed</p>
+                  <p className="text-sm" style={{ color: 'rgba(255,143,160,0.75)' }}>{error}</p>
                 </div>
               )}
 
@@ -254,7 +258,7 @@ export default function App() {
                       <NewsReferences articles={result.articles} />
                     </div>
                   </div>
-                  <p className="text-center text-sm pb-4" style={{ color: 'var(--px-dim)' }}>
+                  <p className="text-center text-xs pb-4" style={{ color: 'var(--bio-dim)' }}>
                     For research and educational purposes only. Not financial advice.
                   </p>
                 </div>
@@ -267,24 +271,24 @@ export default function App() {
       </main>
 
       {/* ── Mobile bottom nav ── */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 grid grid-cols-3"
-           style={{ background: 'var(--px-bg)', borderTop: '2px solid var(--px-border)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 backdrop-blur-md grid grid-cols-3"
+           style={{ background: 'rgba(7,17,13,0.95)', borderTop: '1px solid var(--bio-border)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         {[
-          { id: 'analysis', label: 'ANALYSIS', Icon: IconChart },
-          { id: 'rankings', label: 'RANKINGS', Icon: IconBars  },
+          { id: 'analysis', label: 'Analysis', Icon: IconChart },
+          { id: 'rankings', label: 'Rankings', Icon: IconBars  },
         ].map(({ id, label, Icon }) => (
           <button key={id} onClick={() => switchView(id)}
-            className="flex flex-col items-center justify-center gap-1.5 py-3 min-h-[56px] cursor-pointer"
-            style={{ color: view === id ? 'var(--px-blue)' : 'var(--px-dim)' }}>
+            className="flex flex-col items-center justify-center gap-1 py-3 min-h-[52px] cursor-pointer transition-colors"
+            style={{ color: view === id ? 'var(--bio-green)' : 'var(--bio-dim)' }}>
             <Icon />
-            <span className="font-pixel text-[7px] tracking-wide">{label}</span>
+            <span className="text-[10px] font-medium tracking-wide">{label}</span>
           </button>
         ))}
         <button onClick={() => setShowWatchlist(true)}
-          className="flex flex-col items-center justify-center gap-1.5 py-3 min-h-[56px] cursor-pointer"
-          style={{ color: 'var(--px-dim)' }}>
+          className="flex flex-col items-center justify-center gap-1 py-3 min-h-[52px] cursor-pointer transition-colors"
+          style={{ color: 'var(--bio-dim)' }}>
           <IconStar />
-          <span className="font-pixel text-[7px] tracking-wide">WATCH</span>
+          <span className="text-[10px] font-medium tracking-wide">Watchlist</span>
         </button>
       </nav>
 
