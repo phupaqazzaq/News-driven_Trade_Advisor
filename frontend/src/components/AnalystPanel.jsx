@@ -1,20 +1,20 @@
 const CONSENSUS = {
-  strong_buy:   { label: 'STRONG BUY',   dots: 5, color: '#34F5A0' },
-  buy:          { label: 'BUY',          dots: 4, color: '#34F5A0' },
-  hold:         { label: 'HOLD',         dots: 3, color: '#3DE0E0' },
-  underperform: { label: 'UNDERPERFORM', dots: 2, color: '#FF8FA0' },
-  sell:         { label: 'STRONG SELL',  dots: 1, color: '#FF8FA0' },
+  strong_buy:   { label: 'STRONG BUY',   dots: 5, color: '#A7F070' },
+  buy:          { label: 'BUY',          dots: 4, color: '#A7F070' },
+  hold:         { label: 'HOLD',         dots: 3, color: '#FFCD75' },
+  underperform: { label: 'UNDERPERFORM', dots: 2, color: '#EF7D57' },
+  sell:         { label: 'STRONG SELL',  dots: 1, color: '#B13E53' },
 }
 
 function GrowthRow({ label, value }) {
   if (value == null) return null
   const pct   = Math.round(value * 100)
-  const color = pct >= 0 ? '#34F5A0' : '#FF8FA0'
+  const color = pct >= 0 ? '#A7F070' : '#B13E53'
   const arrow = pct >= 0 ? '▲' : '▼'
   return (
-    <div className="flex justify-between items-center py-2" style={{ borderBottom: '1px solid rgba(30,58,44,0.5)' }}>
-      <span className="text-sm" style={{ color: 'var(--bio-muted)' }}>{label}</span>
-      <span className="font-mono text-sm font-medium" style={{ color }}>{arrow} {pct > 0 ? '+' : ''}{pct}%</span>
+    <div className="flex justify-between items-center py-2" style={{ borderBottom: '2px solid rgba(86,108,134,0.3)' }}>
+      <span className="text-base" style={{ color: 'var(--px-muted)' }}>{label}</span>
+      <span className="font-mono text-base" style={{ color }}>{arrow} {pct > 0 ? '+' : ''}{pct}%</span>
     </div>
   )
 }
@@ -22,9 +22,9 @@ function GrowthRow({ label, value }) {
 function StatRow({ label, value }) {
   if (value == null) return null
   return (
-    <div className="flex justify-between items-center py-2" style={{ borderBottom: '1px solid rgba(30,58,44,0.5)' }}>
-      <span className="text-sm" style={{ color: 'var(--bio-muted)' }}>{label}</span>
-      <span className="font-mono text-sm" style={{ color: 'var(--bio-text)' }}>{value}</span>
+    <div className="flex justify-between items-center py-2" style={{ borderBottom: '2px solid rgba(86,108,134,0.3)' }}>
+      <span className="text-base" style={{ color: 'var(--px-muted)' }}>{label}</span>
+      <span className="font-mono text-base" style={{ color: 'var(--px-text)' }}>{value}</span>
     </div>
   )
 }
@@ -50,60 +50,58 @@ export default function AnalystPanel({ analyst, currency, quoteType }) {
   const meanPct = rangePct(analyst.target_mean)
 
   return (
-    <div className="rounded-3xl backdrop-blur-sm p-4 md:p-5 space-y-4"
-         style={{ background: 'rgba(14,28,22,0.78)', border: '1px solid var(--bio-border)' }}>
-
+    <div className="pixel-box p-4 md:p-5 space-y-4" style={{ background: 'var(--px-surface)' }}>
       <div>
-        <p className="text-xs uppercase tracking-widest mb-2" style={{ color: 'var(--bio-dim)' }}>Analyst Consensus</p>
+        <p className="font-pixel text-[8px] uppercase tracking-widest mb-2" style={{ color: 'var(--px-dim)' }}>Analyst Consensus</p>
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex gap-1">
             {Array.from({ length: 5 }, (_, i) => (
-              <span key={i} className="w-2.5 h-2.5 rounded-full"
-                    style={i < c.dots ? { background: c.color, boxShadow: `0 0 8px ${c.color}` } : { background: 'var(--bio-border)' }} />
+              <span key={i} className="w-3 h-3" style={{ background: i < c.dots ? c.color : 'var(--px-border)' }} />
             ))}
           </div>
-          <span className="font-bold text-sm" style={{ color: c.color }}>{c.label}</span>
+          <span className="font-pixel text-[9px]" style={{ color: c.color }}>{c.label}</span>
           {analyst.recommendation_mean > 0 && (
-            <span className="text-xs font-mono" style={{ color: 'var(--bio-dim)' }}>
-              ({analyst.recommendation_mean.toFixed(1)} / 5.0)
+            <span className="font-mono text-base" style={{ color: 'var(--px-dim)' }}>
+              ({analyst.recommendation_mean.toFixed(1)}/5.0)
             </span>
           )}
-          <span className="text-xs ml-auto" style={{ color: 'var(--bio-dim)' }}>
-            from {analyst.analyst_count} analyst{analyst.analyst_count !== 1 ? 's' : ''}
+          <span className="text-base ml-auto" style={{ color: 'var(--px-dim)' }}>
+            {analyst.analyst_count} analyst{analyst.analyst_count !== 1 ? 's' : ''}
           </span>
         </div>
       </div>
 
       {hasTargets && (
         <div>
-          <p className="text-xs uppercase tracking-widest mb-2" style={{ color: 'var(--bio-dim)' }}>12-Month Price Target</p>
+          <p className="font-pixel text-[8px] uppercase tracking-widest mb-2" style={{ color: 'var(--px-dim)' }}>12-Month Target</p>
           <div className="flex items-baseline gap-3 mb-3">
-            <span className="font-bold text-lg font-mono" style={{ color: 'var(--bio-text)' }}>{fmt(analyst.target_mean)}</span>
+            <span className="font-mono text-xl" style={{ color: 'var(--px-text)' }}>{fmt(analyst.target_mean)}</span>
             {analyst.upside_pct != null && (
-              <span className="text-sm font-medium" style={{ color: analyst.upside_pct >= 0 ? '#34F5A0' : '#FF8FA0' }}>
-                {analyst.upside_pct >= 0 ? '▲' : '▼'} {analyst.upside_pct >= 0 ? '+' : ''}{analyst.upside_pct}% upside
+              <span className="font-mono text-base" style={{ color: analyst.upside_pct >= 0 ? '#A7F070' : '#B13E53' }}>
+                {analyst.upside_pct >= 0 ? '▲' : '▼'} {analyst.upside_pct >= 0 ? '+' : ''}{analyst.upside_pct}%
               </span>
             )}
           </div>
 
           {hasRange && (
             <div>
-              <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--bio-dim)' }}>
+              <div className="flex justify-between text-base mb-1" style={{ color: 'var(--px-dim)' }}>
                 <span>{fmt(analyst.target_low)}</span>
-                <span>range</span>
+                <span>RANGE</span>
                 <span>{fmt(analyst.target_high)}</span>
               </div>
-              <div className="relative h-2 rounded-full" style={{ background: 'rgba(30,58,44,0.8)' }}>
-                <div className="absolute inset-0 rounded-full"
-                     style={{ background: 'linear-gradient(90deg, rgba(255,143,160,0.3), rgba(61,224,224,0.3), rgba(52,245,160,0.3))' }} />
+              <div className="relative h-3 flex gap-px" style={{ background: 'rgba(86,108,134,0.3)' }}>
+                {Array.from({ length: 20 }, (_, i) => {
+                  const seg = (i / 20) * 100
+                  const color = seg < 40 ? '#B13E53' : seg < 65 ? '#FFCD75' : '#A7F070'
+                  return <div key={i} className="flex-1" style={{ background: `${color}55` }} />
+                })}
                 {meanPct != null && (
-                  <div className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full"
-                       style={{ left: `calc(${meanPct}% - 5px)`, background: '#E8F5EE', boxShadow: '0 0 8px rgba(232,245,238,0.8)' }}
-                       title={`Mean: ${fmt(analyst.target_mean)}`} />
+                  <div className="absolute top-0 bottom-0 w-1.5" style={{ left: `calc(${meanPct}% - 3px)`, background: 'var(--px-text)' }} />
                 )}
               </div>
               {analyst.target_median && (
-                <p className="text-xs mt-1" style={{ color: 'var(--bio-dim)' }}>Median: {fmt(analyst.target_median)}</p>
+                <p className="text-base mt-1" style={{ color: 'var(--px-dim)' }}>Median: {fmt(analyst.target_median)}</p>
               )}
             </div>
           )}
@@ -112,10 +110,10 @@ export default function AnalystPanel({ analyst, currency, quoteType }) {
 
       {(hasGrowth || hasMultiples) && (
         <div>
-          <p className="text-xs uppercase tracking-widest mb-1" style={{ color: 'var(--bio-dim)' }}>Growth Estimates</p>
+          <p className="font-pixel text-[8px] uppercase tracking-widest mb-1" style={{ color: 'var(--px-dim)' }}>Growth Estimates</p>
           <GrowthRow label="EPS Growth (TTM)"     value={analyst.eps_growth} />
           <GrowthRow label="Revenue Growth (TTM)" value={analyst.revenue_growth} />
-          <StatRow   label="Forward P/E"  value={analyst.forward_pe  != null ? `${analyst.forward_pe.toFixed(1)}×` : null} />
+          <StatRow   label="Forward P/E"  value={analyst.forward_pe  != null ? `${analyst.forward_pe.toFixed(1)}x` : null} />
           <StatRow   label="Forward EPS"  value={analyst.forward_eps != null ? `${currSym}${analyst.forward_eps.toFixed(2)}` : null} />
         </div>
       )}
