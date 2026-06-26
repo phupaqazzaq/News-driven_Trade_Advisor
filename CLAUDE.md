@@ -208,6 +208,26 @@ Full multi-device redesign targeting iPhone 15 Plus (430px), iPad Pro 11" (834px
 - `WatchlistPanel.jsx` — drawer goes full-screen on mobile (`w-full sm:w-80`)
 - `index.css` — added `.scrollbar-none` utility (`scrollbar-width: none` + webkit variant) for horizontal scroll containers
 
+### Vaporwave aesthetic redesign — Complete ✅ (2026-06-26, deployed to Railway)
+Full vaporwave overhaul on branch `vaporwave-design`, merged to `main` and live on Railway.
+
+- `tailwind.config.js` — added `font-pixel` (Press Start 2P) as third font family; VT323 as primary `mono`; vaporwave color tokens under `vapor.*` namespace (pink/cyan/mint/purple/magenta/bg/surface)
+- `index.html` — Google Fonts: Press Start 2P + VT323 added alongside Inter + Fira Code
+- `index.css` — CSS variables `--vapor-*`; body bg `#0d0015` (OLED deep space); VHS scanlines overlay (`body::before`, respects `prefers-reduced-motion`); purple scrollbars; neon glow utilities `.glow-mint/.glow-purple/.glow-magenta/.glow-pink/.glow-cyan`; added `horizonPulse` keyframe
+- `App.jsx` — `VaporwaveBackground` component (CSS perspective grid floor + horizon glow line + ambient pink orb, no images); header gradient brand in pink→purple→cyan; active nav color changed from blue to `#FF71CE` (pink); money loader coin changed to pink/purple gradient
+- `VerdictCard.jsx` — verdict palette: BUY → mint `#05FFA1`, WAIT → purple `#B967FF`, SELL → magenta `#FF355E`; verdict badge uses `font-pixel`; score bars use per-threshold fill colors
+- `IndicatorPanel.jsx` — bullish=mint, neutral=pink, bearish=magenta; distribution bar with matching neon glows; indicator name in cyan mono
+- `TickerSearch.jsx` — pink focus border on input; gradient `#FF71CE→#B967FF` Analyze button with neon box-shadow
+- `PriceChart.jsx` — chart bg `#130028`; grid lines purple; axes `rgba(185,103,255,…)`; Price line lavender, SMA50 cyan, SMA200 pink
+- `RankingsPage.jsx` — purple surfaces; mint/purple/magenta verdict colors; "Run now" button gradient pink→purple; table header uses `font-pixel`
+- `MarketNewsFeed.jsx` — greeting + news cards use `rgba(19,0,40,…)` deep purple surfaces; mood bar uses vaporwave palette
+- `WatchlistPanel.jsx` — drawer bg `rgba(13,0,21,0.97)`; WATCHLIST header in `font-pixel` pink; hover states purple
+- `AnalystPanel.jsx`, `KeyDrivers.jsx`, `NewsReferences.jsx`, `MarketBadge.jsx`, `RankBadge.jsx` — all converted from slate to deep purple surfaces with vapor accent colors
+
+**Signature visual elements:** perspective grid floor (CSS `perspective` + `rotateX`), VHS scanlines (`repeating-linear-gradient`), neon verdict glow (`text-shadow` + `box-shadow`), Press Start 2P pixel typography for headers/badges.
+
+**Git:** `vaporwave-design` branch preserved; merged to `main` via `--no-ff`; `beta-0.2` tag still points to pre-vaporwave state.
+
 ### Visual polish — Complete ✅ (2026-06-24)
 - `TerrariaBackground.jsx` (NEW) — fixed SVG background: dark navy sky, 110-star field, 9×9 pixel moon with glow halo, dark pixel clouds, 5 pixel trees, 16px-grid grass+dirt ground strip. Kept as file but not rendered (image background replaced it).
 - `ImageBackground.jsx` (NEW) — plain `<img>` with inline absolute positioning (`position:absolute; width:100%; height:100%; object-fit:cover`), `fetchPriority="high"`, `opacity:0` → `0.65` fade on `onLoad`. Drop `frontend/public/bg.jpg` to activate.
@@ -246,7 +266,7 @@ frontend/src/
     ├── MarketBadge.jsx          # Small 🇹🇭 SET / 🇺🇸 US chip shown on VerdictCard
     ├── RankBadge.jsx            # #N ▲+2 rank chip shown on VerdictCard for universe tickers
     ├── PriceChart.jsx           # Recharts chart with close/SMA50/SMA200, period selector
-    ├── IndicatorPanel.jsx       # 7 indicator votes; neutral = amber, bullish = green, bearish = red
+    ├── IndicatorPanel.jsx       # 7 indicator votes; bullish = mint, neutral = pink, bearish = magenta (vaporwave palette)
     ├── AnalystPanel.jsx         # Consensus dots, 12-month target range bar, growth estimates; hidden for uncovered stocks; chip for ETFs/crypto
     ├── RankingsPage.jsx         # Leaderboard with US/TH tabs, ⟳ Run now button, skeleton loading, stale-data warning
     ├── MarketNewsFeed.jsx       # Landing page: greeting + market mood bar + 18 macro/geo news cards
