@@ -19,6 +19,10 @@ body {
 ::-webkit-scrollbar-track { background: #1e293b; }
 ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
 
+/* Hide scrollbar for horizontal scroll containers (quick-picks row) */
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+
 /* Animations */
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(10px); }

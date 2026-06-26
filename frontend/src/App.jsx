@@ -162,44 +162,80 @@ export default function App() {
       <ImageBackground />
 
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-3">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="text-xl font-bold">📈 Trade Advisor</span>
-            <span className="text-xs text-slate-500 bg-slate-800 px-2 py-0.5 rounded font-mono">BETA</span>
+      <header className="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6">
+
+          {/* Top row: brand + desktop nav + watchlist */}
+          <div className="flex items-center justify-between py-3">
+            <div className="flex items-center gap-2">
+              <span className="text-base sm:text-xl font-bold whitespace-nowrap">📈 Trade Advisor</span>
+              <span className="hidden sm:inline text-xs text-slate-500 bg-slate-800 px-2 py-0.5 rounded font-mono">BETA</span>
+            </div>
+
+            {/* Desktop nav (hidden on mobile) */}
+            <nav className="hidden sm:flex items-center gap-2">
+              <button
+                onClick={() => switchView('analysis')}
+                className={`text-sm px-3 py-1.5 rounded-lg border transition-colors
+                  ${view === 'analysis'
+                    ? 'bg-blue-600/20 border-blue-500 text-blue-300'
+                    : 'border-slate-700 text-slate-400 hover:border-slate-500 hover:text-white'}`}
+              >
+                Analysis
+              </button>
+              <button
+                onClick={() => switchView('rankings')}
+                className={`text-sm px-3 py-1.5 rounded-lg border transition-colors
+                  ${view === 'rankings'
+                    ? 'bg-blue-600/20 border-blue-500 text-blue-300'
+                    : 'border-slate-700 text-slate-400 hover:border-slate-500 hover:text-white'}`}
+              >
+                📊 Rankings
+              </button>
+              <button
+                onClick={() => setShowWatchlist(true)}
+                className="text-sm text-slate-400 hover:text-white flex items-center gap-1.5
+                           px-3 py-1.5 rounded-lg border border-slate-700 hover:border-slate-500 transition-colors"
+              >
+                ☆ Watchlist
+              </button>
+            </nav>
+
+            {/* Mobile watchlist icon only */}
+            <button
+              onClick={() => setShowWatchlist(true)}
+              className="sm:hidden text-slate-400 hover:text-white p-2 text-xl leading-none"
+            >
+              ☆
+            </button>
           </div>
-          <nav className="flex items-center gap-2">
+
+          {/* Mobile bottom tab bar */}
+          <div className="flex sm:hidden border-t border-slate-800">
             <button
               onClick={() => switchView('analysis')}
-              className={`text-sm px-3 py-1.5 rounded-lg border transition-colors
+              className={`flex-1 text-xs py-2 text-center transition-colors border-b-2
                 ${view === 'analysis'
-                  ? 'bg-blue-600/20 border-blue-500 text-blue-300'
-                  : 'border-slate-700 text-slate-400 hover:border-slate-500 hover:text-white'}`}
+                  ? 'text-blue-300 border-blue-500'
+                  : 'text-slate-500 border-transparent hover:text-slate-300'}`}
             >
               Analysis
             </button>
             <button
               onClick={() => switchView('rankings')}
-              className={`text-sm px-3 py-1.5 rounded-lg border transition-colors
+              className={`flex-1 text-xs py-2 text-center transition-colors border-b-2
                 ${view === 'rankings'
-                  ? 'bg-blue-600/20 border-blue-500 text-blue-300'
-                  : 'border-slate-700 text-slate-400 hover:border-slate-500 hover:text-white'}`}
+                  ? 'text-blue-300 border-blue-500'
+                  : 'text-slate-500 border-transparent hover:text-slate-300'}`}
             >
               📊 Rankings
             </button>
-            <button
-              onClick={() => setShowWatchlist(true)}
-              className="text-sm text-slate-400 hover:text-white flex items-center gap-1.5
-                         px-3 py-1.5 rounded-lg border border-slate-700 hover:border-slate-500
-                         transition-colors"
-            >
-              ☆ Watchlist
-            </button>
-          </nav>
+          </div>
+
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-8 overflow-x-hidden">
+      <main className="max-w-7xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
 
         {/* View container — key change triggers slide animation */}
         <div key={view} className={slideClass}>
