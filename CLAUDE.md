@@ -222,6 +222,20 @@ Full multi-device redesign targeting iPhone 15 Plus (430px), iPad Pro 11" (834px
 - `MarketNewsFeed.jsx` — greeting subtitle and "Market mood" label changed to solid white for readability.
 - `RankingsPage.jsx` — empty state ("No rankings yet") is now a frosted glass card with a blue "⟳ Run now" button; body text changed to solid white.
 
+## Theme experiments — design system explorations
+Several full-app visual restyles were built using the `ui-ux-pro-max` skill, each on its own branch (all 16 frontend files rewritten per theme). `main` currently ships the **Biomimetic / Organic 2.0** theme.
+
+| Theme | State | Branch | Tag | Notes |
+|---|---|---|---|---|
+| **Biomimetic / Organic 2.0** | ✅ **LIVE on main + Railway** | `biomimetic-organic` | — | Deep forest-abyss `#07110D`; bioluminescent palette (chlorophyll-green=BUY, cyan=WAIT, cellular-pink=SELL); morphing/drifting blob background + breathing verdict badge (signature); Lora serif + Raleway; `rounded-3xl` organic corners. Built with Opus 4.8. |
+| OLED dark fintech | rollback point | — | `weeb-theme` | The pre-experiment baseline style (was tagged `beta-0.2`, renamed to `weeb-theme`). `git checkout weeb-theme` to recover. Commit `c500e64`. |
+| Vaporwave | preserved | `vaporwave-design` | `vaporwave-1.0` | Pink/cyan/mint, perspective grid, VHS scanlines, Press Start 2P + VT323. |
+| Swiss Modernism 2.0 | preserved | `swiss-modern` | — | Gold `#F59E0B` accent on `#0F172A`, strict 1px grid lines, uppercase tracking-widest, no glows. |
+
+**To switch the live theme:** `git checkout main`, merge the desired theme branch (or reset main to the tag/commit), `git push origin main --force`, then `railway up --detach --service trade-advisor`. Always verify the rollback tag still points where you expect before force-pushing.
+
+**Signature element per theme is intentional** — the skill's design-system output names one "signature" (verdict glow, perspective grid, breathing blob, etc.); keep exactly one bold focal effect per theme rather than stacking them.
+
 ## Running the full stack (Phase 3)
 ```bash
 # Terminal 1 — backend
