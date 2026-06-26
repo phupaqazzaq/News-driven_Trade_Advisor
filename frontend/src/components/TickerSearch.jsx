@@ -5,8 +5,8 @@ const TH_PICKS = ['PTT', 'KBANK', 'ADVANC', 'AOT', 'CPALL', 'SCB', 'GULF', 'DELT
 
 export default function TickerSearch({ onAnalyze, loading }) {
   const [value, setValue] = useState('')
-  const [tab, setTab] = useState('US')
-  const inputRef = useRef(null)
+  const [tab, setTab]     = useState('US')
+  const inputRef          = useRef(null)
 
   useEffect(() => { inputRef.current?.focus() }, [])
 
@@ -25,50 +25,43 @@ export default function TickerSearch({ onAnalyze, loading }) {
           value={value}
           onChange={e => setValue(e.target.value.toUpperCase())}
           onKeyDown={e => e.key === 'Enter' && submit()}
-          placeholder={tab === 'TH'
-            ? 'SET ticker — KBANK, PTT, ADVANC…'
-            : 'Ticker symbol — SPY, AAPL, BTC-USD…'}
+          placeholder={tab === 'TH' ? 'SET ticker — KBANK, PTT…' : 'Ticker — SPY, AAPL, BTC-USD…'}
           disabled={loading}
-          className="flex-1 min-w-0 bg-slate-900/80 border border-slate-700/80 rounded-xl
-                     px-4 py-3.5 text-white placeholder-slate-600 text-base font-mono
-                     focus:outline-none focus:border-blue-500/70 focus:ring-1 focus:ring-blue-500/40
-                     disabled:opacity-50 transition-colors"
+          className="flex-1 min-w-0 rounded-2xl px-4 py-3.5 text-base font-mono outline-none disabled:opacity-50 transition-colors"
+          style={{ background: 'rgba(14,28,22,0.85)', border: '1px solid var(--bio-border)', color: 'var(--bio-text)', caretColor: '#34F5A0' }}
+          onFocus={e => { e.target.style.borderColor = 'rgba(52,245,160,0.6)'; e.target.style.boxShadow = '0 0 0 3px rgba(52,245,160,0.12)' }}
+          onBlur={e  => { e.target.style.borderColor = 'var(--bio-border)'; e.target.style.boxShadow = 'none' }}
         />
         <button
           onClick={submit}
           disabled={loading || !value.trim()}
-          className="shrink-0 min-w-[88px] min-h-[52px] px-5 bg-blue-600 hover:bg-blue-500
-                     active:bg-blue-700 disabled:bg-slate-800 disabled:text-slate-600
-                     text-white font-semibold rounded-xl transition-colors cursor-pointer"
-        >
+          className="shrink-0 min-w-[96px] min-h-[52px] px-5 font-semibold rounded-2xl transition-all cursor-pointer disabled:opacity-40"
+          style={{
+            background: loading || !value.trim() ? 'rgba(30,58,44,0.6)' : 'linear-gradient(135deg, #34F5A0, #3DE0E0)',
+            color: loading || !value.trim() ? 'var(--bio-dim)' : '#07110D',
+            boxShadow: loading || !value.trim() ? 'none' : '0 0 24px rgba(52,245,160,0.3)',
+          }}>
           {loading ? '…' : 'Analyze'}
         </button>
       </div>
 
-      {/* Market tabs + quick picks — scrollable on mobile */}
       <div className="flex items-center gap-1.5 mt-3 overflow-x-auto pb-1 scrollbar-none">
         {['US', 'TH'].map(t => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`shrink-0 text-xs px-3 py-1.5 rounded-lg font-medium transition-colors border cursor-pointer
-              ${tab === t
-                ? 'bg-blue-600/20 border-blue-500/60 text-blue-300'
-                : 'bg-slate-800/60 border-slate-700/60 text-slate-500 hover:text-slate-300'}`}
-          >
+          <button key={t} onClick={() => setTab(t)}
+            className="shrink-0 text-xs px-3 py-1.5 rounded-full font-medium transition-colors cursor-pointer"
+            style={tab === t
+              ? { background: 'rgba(52,245,160,0.12)', border: '1px solid rgba(52,245,160,0.5)', color: 'var(--bio-green)' }
+              : { background: 'rgba(30,58,44,0.5)', border: '1px solid var(--bio-border)', color: 'var(--bio-muted)' }}>
             {t === 'TH' ? '🇹🇭 Thai SET' : '🇺🇸 US'}
           </button>
         ))}
-        <span className="shrink-0 text-xs text-slate-700 ml-1">Try:</span>
+        <span className="shrink-0 text-xs ml-1" style={{ color: 'var(--bio-dim)' }}>Try:</span>
         {picks.map(s => (
-          <button
-            key={s}
-            onClick={() => { setValue(s); onAnalyze(s) }}
-            disabled={loading}
-            className="shrink-0 text-xs text-slate-500 hover:text-blue-400 font-mono
-                       bg-slate-800/50 hover:bg-slate-800 px-2.5 py-1 rounded-lg
-                       border border-slate-700/50 transition-colors disabled:opacity-40 cursor-pointer"
-          >
+          <button key={s} onClick={() => { setValue(s); onAnalyze(s) }} disabled={loading}
+            className="shrink-0 text-xs font-mono px-2.5 py-1 rounded-full transition-colors disabled:opacity-40 cursor-pointer"
+            style={{ background: 'rgba(30,58,44,0.4)', border: '1px solid var(--bio-border)', color: 'var(--bio-muted)' }}
+            onMouseEnter={e => { e.target.style.color = 'var(--bio-cyan)'; e.target.style.borderColor = 'rgba(61,224,224,0.4)' }}
+            onMouseLeave={e => { e.target.style.color = 'var(--bio-muted)'; e.target.style.borderColor = 'var(--bio-border)' }}>
             {s}
           </button>
         ))}
