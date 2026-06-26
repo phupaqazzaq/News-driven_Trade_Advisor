@@ -1,15 +1,15 @@
 export default function MarketBadge({ market }) {
   if (market === 'TH') {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded
-                       bg-blue-500/15 border border-blue-500/40 text-blue-300">
+      <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded"
+            style={{ background: 'rgba(1,205,254,0.08)', border: '1px solid rgba(1,205,254,0.35)', color: '#01CDFE' }}>
         🇹🇭 SET
       </span>
     )
   }
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded
-                     bg-slate-600/40 border border-slate-600 text-slate-400">
+    <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded"
+          style={{ background: 'rgba(185,103,255,0.08)', border: '1px solid rgba(185,103,255,0.3)', color: 'rgba(185,103,255,0.7)' }}>
       🇺🇸 US
     </span>
   )

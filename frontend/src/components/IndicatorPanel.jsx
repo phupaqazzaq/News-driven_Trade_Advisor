@@ -1,7 +1,7 @@
 const VOTE_STYLE = {
-  1:    { dot: 'bg-emerald-500', text: 'text-emerald-400', label: 'Bullish' },
-  0:    { dot: 'bg-amber-500',   text: 'text-amber-400',   label: 'Neutral' },
-  '-1': { dot: 'bg-red-500',     text: 'text-red-400',     label: 'Bearish' },
+  1:    { dot: '#05FFA1', text: '#05FFA1', label: 'Bullish' },
+  0:    { dot: '#FF71CE', text: '#FF71CE', label: 'Neutral' },
+  '-1': { dot: '#FF355E', text: '#FF355E', label: 'Bearish' },
 }
 
 function fmt(v) {
@@ -20,49 +20,42 @@ export default function IndicatorPanel({ votes }) {
   const total    = votes.length
 
   return (
-    <div className="bg-slate-900/80 backdrop-blur-sm rounded-2xl p-4 md:p-5 border border-slate-700/60">
-      {/* Header */}
+    <div className="rounded-2xl p-4 md:p-5 backdrop-blur-sm"
+         style={{ background: 'rgba(19,0,40,0.75)', border: '1px solid rgba(185,103,255,0.2)' }}>
+
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-widest">
+        <h3 className="font-pixel text-[9px] uppercase tracking-widest" style={{ color: 'rgba(185,103,255,0.6)' }}>
           Technical Indicators
         </h3>
-        <div className="flex gap-3 text-xs">
-          <span className="text-emerald-400 font-mono">{bullish} bull</span>
-          <span className="text-amber-400 font-mono">{neutral} neut</span>
-          <span className="text-red-400 font-mono">{bearish} bear</span>
+        <div className="flex gap-3 text-xs font-mono">
+          <span style={{ color: '#05FFA1' }}>{bullish} bull</span>
+          <span style={{ color: '#FF71CE' }}>{neutral} neut</span>
+          <span style={{ color: '#FF355E' }}>{bearish} bear</span>
         </div>
       </div>
 
       {/* Distribution bar */}
-      <div className="flex h-1.5 rounded-full overflow-hidden mb-4 gap-px">
-        {bullish > 0 && (
-          <div className="bg-emerald-500 transition-all" style={{ width: `${(bullish / total) * 100}%` }} />
-        )}
-        {neutral > 0 && (
-          <div className="bg-amber-500 transition-all" style={{ width: `${(neutral / total) * 100}%` }} />
-        )}
-        {bearish > 0 && (
-          <div className="bg-red-500 transition-all" style={{ width: `${(bearish / total) * 100}%` }} />
-        )}
+      <div className="flex h-1.5 rounded-full overflow-hidden mb-4 gap-px"
+           style={{ background: 'rgba(185,103,255,0.1)' }}>
+        {bullish > 0 && <div style={{ width: `${(bullish/total)*100}%`, background: '#05FFA1', boxShadow: '0 0 6px #05FFA150' }} />}
+        {neutral > 0 && <div style={{ width: `${(neutral/total)*100}%`, background: '#FF71CE', boxShadow: '0 0 6px #FF71CE50' }} />}
+        {bearish > 0 && <div style={{ width: `${(bearish/total)*100}%`, background: '#FF355E', boxShadow: '0 0 6px #FF355E50' }} />}
       </div>
 
-      {/* Indicator rows — single col on mobile, 2-col grid on md+ */}
-      <div className="md:grid md:grid-cols-2 md:gap-x-4 space-y-0 md:space-y-0">
+      <div className="md:grid md:grid-cols-2 md:gap-x-4">
         {votes.map(v => {
           const s = VOTE_STYLE[v.vote] ?? VOTE_STYLE[0]
           return (
-            <div
-              key={v.name}
-              className="flex items-center gap-3 py-2.5 border-b border-slate-700/30 last:border-0
-                         md:[&:nth-last-child(-n+2)]:border-0"
-            >
-              <div className={`w-2 h-2 rounded-full flex-shrink-0 ${s.dot}`} />
-              <span className="text-slate-500 text-xs font-mono w-14 flex-shrink-0">{v.name}</span>
-              <span className="text-slate-300 text-sm flex-1 leading-tight">{v.label}</span>
+            <div key={v.name}
+                 className="flex items-center gap-3 py-2.5 md:[&:nth-last-child(-n+2)]:border-0"
+                 style={{ borderBottom: '1px solid rgba(185,103,255,0.1)' }}>
+              <div className="w-2 h-2 rounded-full shrink-0" style={{ background: s.dot, boxShadow: `0 0 6px ${s.dot}` }} />
+              <span className="text-xs font-mono w-14 shrink-0" style={{ color: 'rgba(1,205,254,0.7)' }}>{v.name}</span>
+              <span className="text-sm flex-1 leading-tight" style={{ color: 'rgba(232,213,255,0.7)' }}>{v.label}</span>
               {v.value != null && (
-                <span className="text-slate-600 text-xs font-mono tabular-nums">{fmt(v.value)}</span>
+                <span className="text-xs font-mono tabular-nums" style={{ color: 'rgba(185,103,255,0.4)' }}>{fmt(v.value)}</span>
               )}
-              <span className={`text-xs font-medium w-12 text-right ${s.text}`}>{s.label}</span>
+              <span className="text-xs font-medium w-12 text-right" style={{ color: s.text }}>{s.label}</span>
             </div>
           )
         })}
