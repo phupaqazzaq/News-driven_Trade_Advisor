@@ -2,17 +2,17 @@ import { useState, useEffect, useRef } from 'react'
 import { getRankings, triggerRankingsRun } from '../api'
 
 const VERDICT_COLOR = {
-  'BUY':          '#34F5A0',
-  'WAIT':         '#3DE0E0',
-  'SELL / AVOID': '#FF8FA0',
+  'BUY':          '#A7F070',
+  'WAIT':         '#FFCD75',
+  'SELL / AVOID': '#B13E53',
 }
 
 function SkeletonRow() {
   return (
-    <tr style={{ borderBottom: '1px solid rgba(30,58,44,0.5)' }}>
+    <tr style={{ borderBottom: '2px solid rgba(86,108,134,0.3)' }}>
       {[40, 80, 160, 60, 60].map((w, i) => (
         <td key={i} className="px-4 py-3.5">
-          <div className="h-3 rounded animate-pulse" style={{ width: w, background: 'rgba(30,58,44,0.8)' }} />
+          <div className="h-3" style={{ width: w, background: 'var(--px-border)', opacity: 0.6 }} />
         </td>
       ))}
     </tr>
@@ -21,25 +21,24 @@ function SkeletonRow() {
 
 function SkeletonCard() {
   return (
-    <div className="flex items-center justify-between p-4 rounded-2xl"
-         style={{ background: 'rgba(14,28,22,0.6)', border: '1px solid var(--bio-border)' }}>
+    <div className="flex items-center justify-between p-4 pixel-box" style={{ background: 'var(--px-surface)' }}>
       <div className="flex items-center gap-3">
-        <div className="w-6 h-3 rounded animate-pulse" style={{ background: 'rgba(30,58,44,0.8)' }} />
+        <div className="w-6 h-3" style={{ background: 'var(--px-border)', opacity: 0.6 }} />
         <div className="space-y-1.5">
-          <div className="w-16 h-3.5 rounded animate-pulse" style={{ background: 'rgba(30,58,44,0.8)' }} />
-          <div className="w-10 h-2.5 rounded animate-pulse" style={{ background: 'rgba(30,58,44,0.6)' }} />
+          <div className="w-16 h-3.5" style={{ background: 'var(--px-border)', opacity: 0.6 }} />
+          <div className="w-10 h-2.5" style={{ background: 'var(--px-border)', opacity: 0.4 }} />
         </div>
       </div>
-      <div className="w-8 h-3 rounded animate-pulse" style={{ background: 'rgba(30,58,44,0.6)' }} />
+      <div className="w-8 h-3" style={{ background: 'var(--px-border)', opacity: 0.4 }} />
     </div>
   )
 }
 
 function RankChangeCell({ change }) {
-  if (change === 0) return <span style={{ color: 'var(--bio-dim)' }}>─</span>
+  if (change === 0) return <span style={{ color: 'var(--px-dim)' }}>=</span>
   const up = change > 0
   return (
-    <span style={{ color: up ? '#34F5A0' : '#FF8FA0' }}>
+    <span style={{ color: up ? '#A7F070' : '#B13E53' }}>
       {up ? '▲' : '▼'} {up ? '+' : ''}{change}
     </span>
   )
@@ -85,40 +84,32 @@ export default function RankingsPage({ onSelectTicker }) {
     <div className="animate-fade-in">
       <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
         <div>
-          <h2 className="font-serif text-xl font-semibold" style={{ color: 'var(--bio-text)' }}>Daily Rankings</h2>
+          <h2 className="font-pixel text-sm md:text-base" style={{ color: 'var(--px-text)' }}>DAILY RANKINGS</h2>
           {data?.analyzed_at && !isEmpty && (
-            <p className="text-xs mt-0.5" style={{ color: 'var(--bio-dim)' }}>
+            <p className="text-base mt-1.5" style={{ color: 'var(--px-dim)' }}>
               {data.hours_ago != null && data.hours_ago < 24
                 ? `Updated ${data.hours_ago}h ago`
-                : `⚠ Stale — last run ${Math.round(data.hours_ago)}h ago`}
+                : `! Stale — last run ${Math.round(data.hours_ago)}h ago`}
             </p>
           )}
         </div>
 
         <div className="flex items-center gap-2">
           <button onClick={triggerRun} disabled={running}
-            className="text-sm px-3 py-2 min-h-[44px] rounded-full transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="font-pixel text-[8px] px-3 py-2.5 min-h-[44px] transition-none flex items-center gap-1.5 cursor-pointer"
             style={running
-              ? { border: '1px solid var(--bio-border)', color: 'var(--bio-dim)', cursor: 'not-allowed' }
-              : { border: '1px solid var(--bio-border)', color: 'var(--bio-muted)' }}
-            onMouseEnter={e => { if (!running) { e.currentTarget.style.borderColor = 'rgba(52,245,160,0.5)'; e.currentTarget.style.color = '#34F5A0' } }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--bio-border)'; if (!running) e.currentTarget.style.color = 'var(--bio-muted)' }}>
-            {running ? (
-              <>
-                <span className="w-3 h-3 rounded-full animate-spin"
-                      style={{ border: '2px solid rgba(52,245,160,0.2)', borderTopColor: '#34F5A0' }} />
-                {countdown}s
-              </>
-            ) : '⟳ Run now'}
+              ? { border: '2px solid var(--px-border)', color: 'var(--px-dim)', cursor: 'not-allowed' }
+              : { border: '2px solid var(--px-border)', color: 'var(--px-muted)', background: 'var(--px-surface)' }}>
+            {running ? `${countdown}s` : 'RUN NOW'}
           </button>
 
-          <div className="flex rounded-full overflow-hidden text-sm" style={{ border: '1px solid var(--bio-border)' }}>
+          <div className="flex" style={{ border: '2px solid var(--px-border)' }}>
             {['US', 'TH'].map(m => (
               <button key={m} onClick={() => switchMarket(m)}
-                className="px-4 py-2 min-h-[44px] font-medium transition-colors cursor-pointer"
+                className="font-pixel text-[8px] px-4 py-2.5 min-h-[44px] transition-none cursor-pointer"
                 style={market === m
-                  ? { background: 'rgba(52,245,160,0.12)', color: '#34F5A0' }
-                  : { background: 'rgba(14,28,22,0.6)', color: 'var(--bio-muted)' }}>
+                  ? { background: 'var(--px-blue)', color: 'var(--px-bg)' }
+                  : { background: 'var(--px-surface)', color: 'var(--px-muted)' }}>
                 {m === 'US' ? '🇺🇸 US' : '🇹🇭 SET'}
               </button>
             ))}
@@ -127,33 +118,30 @@ export default function RankingsPage({ onSelectTicker }) {
       </div>
 
       {running && (
-        <div className="mb-4 px-4 py-3 rounded-2xl text-sm"
-             style={{ border: '1px solid rgba(52,245,160,0.3)', background: 'rgba(52,245,160,0.08)', color: '#34F5A0' }}>
-          Running full signal analysis — ~60 seconds. Page will refresh automatically.
+        <div className="mb-4 px-4 py-3 pixel-box" style={{ background: 'var(--px-surface)', borderColor: 'var(--px-blue)', color: 'var(--px-cyan)' }}>
+          <span className="font-pixel text-[9px] cursor-blink">RUNNING ANALYSIS ~60s</span>
         </div>
       )}
 
       {error && (
-        <div className="rounded-2xl p-5 text-center"
-             style={{ background: 'rgba(255,143,160,0.08)', border: '1px solid rgba(255,143,160,0.3)', color: '#FF8FA0' }}>
-          {error}
+        <div className="pixel-box p-5 text-center" style={{ background: 'var(--px-surface)', borderColor: 'var(--px-red)', color: 'var(--px-red)' }}>
+          <span className="font-pixel text-[10px]">{error}</span>
         </div>
       )}
 
       {isEmpty && !running && (
         <div className="flex justify-center mt-8">
-          <div className="w-full max-w-md px-8 py-10 rounded-3xl backdrop-blur-md text-center"
-               style={{ background: 'rgba(14,28,22,0.8)', border: '1px solid var(--bio-border)' }}>
-            <p className="text-4xl mb-4">🌱</p>
-            <p className="font-serif text-xl font-semibold mb-2" style={{ color: 'var(--bio-text)' }}>No rankings yet</p>
-            <p className="text-sm leading-relaxed mb-6" style={{ color: 'var(--bio-muted)' }}>
-              Rankings run daily at <span style={{ color: 'var(--bio-text)', fontWeight: 600 }}>11:00 UTC</span>.<br/>
-              Hit <span style={{ color: 'var(--bio-text)', fontWeight: 600 }}>⟳ Run now</span> to compute them immediately.
+          <div className="w-full max-w-md px-8 py-10 pixel-box text-center" style={{ background: 'var(--px-surface)' }}>
+            <p className="text-5xl mb-4">🕹️</p>
+            <p className="font-pixel text-sm mb-3" style={{ color: 'var(--px-text)' }}>NO RANKINGS YET</p>
+            <p className="text-base leading-relaxed mb-6" style={{ color: 'var(--px-muted)' }}>
+              Rankings run daily at <span style={{ color: 'var(--px-text)' }}>11:00 UTC</span>.<br/>
+              Hit <span style={{ color: 'var(--px-text)' }}>RUN NOW</span> to compute them immediately.
             </p>
             <button onClick={triggerRun} disabled={running}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-colors cursor-pointer"
-              style={{ background: 'linear-gradient(135deg, #34F5A0, #3DE0E0)', color: '#07110D', boxShadow: '0 0 24px rgba(52,245,160,0.3)' }}>
-              ⟳ Run now
+              className="inline-flex items-center gap-2 px-5 py-3 font-pixel text-[10px] transition-none cursor-pointer pixel-box"
+              style={{ background: 'var(--px-blue)', color: 'var(--px-bg)', borderColor: 'var(--px-cyan)' }}>
+              ▶ RUN NOW
             </button>
           </div>
         </div>
@@ -167,27 +155,25 @@ export default function RankingsPage({ onSelectTicker }) {
               ? Array.from({ length: 10 }, (_, i) => <SkeletonCard key={i} />)
               : data?.rankings.map(row => (
                   <div key={row.ticker} onClick={() => onSelectTicker(row.ticker)}
-                    className="flex items-center justify-between p-4 rounded-2xl cursor-pointer transition-colors"
-                    style={{ background: 'rgba(14,28,22,0.7)', border: '1px solid var(--bio-border)' }}>
+                    className="flex items-center justify-between p-4 pixel-box cursor-pointer transition-none"
+                    style={{ background: 'var(--px-surface)' }}>
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-sm w-5 text-right shrink-0" style={{ color: 'var(--bio-dim)' }}>{row.rank}</span>
+                      <span className="font-mono text-lg w-6 text-right shrink-0" style={{ color: 'var(--px-dim)' }}>{row.rank}</span>
                       <div>
-                        <span className="font-mono font-semibold text-base" style={{ color: 'var(--bio-text)' }}>{row.ticker}</span>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-xs font-semibold" style={{ color: VERDICT_COLOR[row.verdict] ?? 'var(--bio-muted)' }}>
+                        <span className="font-pixel text-[11px]" style={{ color: 'var(--px-text)' }}>{row.ticker}</span>
+                        <div className="flex items-center gap-2 mt-1.5">
+                          <span className="font-pixel text-[7px]" style={{ color: VERDICT_COLOR[row.verdict] ?? 'var(--px-muted)' }}>
                             {row.verdict}
                           </span>
-                          <span className="text-xs font-mono" style={{ color: 'var(--bio-dim)' }}>
+                          <span className="font-mono text-base" style={{ color: 'var(--px-dim)' }}>
                             {Math.round(row.composite_score * 100)}%
                           </span>
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 text-right">
-                      <span className="text-xs font-mono"><RankChangeCell change={row.rank_change} /></span>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--bio-dim)' }}>
-                        <polyline points="9 18 15 12 9 6" />
-                      </svg>
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-base"><RankChangeCell change={row.rank_change} /></span>
+                      <span className="font-pixel text-[10px]" style={{ color: 'var(--px-dim)' }}>{'>'}</span>
                     </div>
                   </div>
                 ))
@@ -195,16 +181,15 @@ export default function RankingsPage({ onSelectTicker }) {
           </div>
 
           {/* Desktop/tablet: table */}
-          <div className="hidden md:block rounded-3xl overflow-hidden" style={{ border: '1px solid var(--bio-border)' }}>
-            <table className="w-full text-sm">
+          <div className="hidden md:block pixel-box overflow-hidden" style={{ background: 'var(--px-surface)' }}>
+            <table className="w-full">
               <thead>
-                <tr className="text-xs uppercase tracking-wider"
-                    style={{ background: 'rgba(30,58,44,0.4)', color: 'var(--bio-dim)' }}>
+                <tr className="font-pixel text-[7px]" style={{ background: 'var(--px-raised)', color: 'var(--px-muted)' }}>
                   <th className="px-4 py-3 text-left w-10">#</th>
-                  <th className="px-4 py-3 text-left">Ticker</th>
-                  <th className="px-4 py-3 text-left">Signal</th>
-                  <th className="px-4 py-3 text-right">Score</th>
-                  <th className="px-4 py-3 text-right">Change</th>
+                  <th className="px-4 py-3 text-left">TICKER</th>
+                  <th className="px-4 py-3 text-left">SIGNAL</th>
+                  <th className="px-4 py-3 text-right">SCORE</th>
+                  <th className="px-4 py-3 text-right">CHG</th>
                 </tr>
               </thead>
               <tbody>
@@ -212,19 +197,19 @@ export default function RankingsPage({ onSelectTicker }) {
                   ? Array.from({ length: 10 }, (_, i) => <SkeletonRow key={i} />)
                   : data?.rankings.map(row => (
                       <tr key={row.ticker} onClick={() => onSelectTicker(row.ticker)}
-                        className="cursor-pointer transition-colors"
-                        style={{ borderBottom: '1px solid rgba(30,58,44,0.5)' }}
-                        onMouseEnter={e => e.currentTarget.style.background = 'rgba(52,245,160,0.04)'}
+                        className="cursor-pointer transition-none"
+                        style={{ borderBottom: '2px solid rgba(86,108,134,0.3)' }}
+                        onMouseEnter={e => e.currentTarget.style.background = 'var(--px-raised)'}
                         onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-                        <td className="px-4 py-3.5 font-mono" style={{ color: 'var(--bio-dim)' }}>{row.rank}</td>
-                        <td className="px-4 py-3.5 font-mono font-semibold" style={{ color: 'var(--bio-text)' }}>{row.ticker}</td>
-                        <td className="px-4 py-3.5 font-semibold" style={{ color: VERDICT_COLOR[row.verdict] ?? 'var(--bio-text)' }}>
+                        <td className="px-4 py-3.5 font-mono text-base" style={{ color: 'var(--px-dim)' }}>{row.rank}</td>
+                        <td className="px-4 py-3.5 font-pixel text-[10px]" style={{ color: 'var(--px-text)' }}>{row.ticker}</td>
+                        <td className="px-4 py-3.5 font-pixel text-[8px]" style={{ color: VERDICT_COLOR[row.verdict] ?? 'var(--px-text)' }}>
                           {row.verdict}
                         </td>
-                        <td className="px-4 py-3.5 text-right font-mono" style={{ color: 'var(--bio-muted)' }}>
+                        <td className="px-4 py-3.5 text-right font-mono text-base" style={{ color: 'var(--px-muted)' }}>
                           {Math.round(row.composite_score * 100)}%
                         </td>
-                        <td className="px-4 py-3.5 text-right font-mono text-xs">
+                        <td className="px-4 py-3.5 text-right font-mono text-base">
                           <RankChangeCell change={row.rank_change} />
                         </td>
                       </tr>
