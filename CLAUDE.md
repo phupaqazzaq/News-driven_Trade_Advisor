@@ -187,6 +187,27 @@ Full plan in `v3_plan.md`. What was built:
 ### Neutral indicator color — Updated ✅ (2026-06-22)
 `IndicatorPanel.jsx` — neutral dot, label, header count, and distribution bar segment changed from slate to **amber** (yellow-orange) to distinguish from no-signal grey.
 
+### UI/UX Pro Max redesign — Complete ✅ (2026-06-26)
+Full multi-device redesign targeting iPhone 15 Plus (430px), iPad Pro 11" (834px), and desktop (1440px). Used `uipro` design system: OLED dark fintech style, Inter + Fira Code typography, verdict glow as signature element.
+
+- `tailwind.config.js` — added `fontFamily`: Inter as default `sans`, Fira Code as default `mono`
+- `frontend/index.html` — added `viewport-fit=cover` for iPhone notch/home-bar support; Google Fonts preconnect + Inter + Fira Code stylesheet
+- `index.css` — body bg deepened to `#020617` (OLED black); body font set to Inter; added `.glow-green/.glow-amber/.glow-red` text-shadow utilities (the signature element); added `.pb-bottom-nav` safe-area utility (`max(80px, 64px + env(safe-area-inset-bottom))`) for iOS home bar clearance; removed old `.scrollbar-none` duplicate (kept)
+- `App.jsx` — **breakpoint shift `sm:` → `md:` throughout** so iPad Pro 11" (834px) gets desktop layout; header simplified to brand-only on mobile; desktop nav uses `hidden md:flex`; added **fixed iOS bottom nav** (`md:hidden`) with inline SVG icons (Analysis / Rankings / Watchlist), safe-area padding; main content gets `pb-bottom-nav md:!pb-8`; dashboard grid changed `lg:grid-cols-5` → `md:grid-cols-5` so iPad Pro shows side-by-side layout
+- `VerdictCard.jsx` — verdict card now has **colored box-shadow glow** per verdict (BUY=green, WAIT=amber, SELL=red); verdict text gets matching `text-shadow` glow; `rounded-2xl`; watchlist button is `min-w-[44px] min-h-[44px]` touch target; price moved to name row; all `VERDICT_STYLES` now include `cardGlow` and `textGlow` inline style objects
+- `IndicatorPanel.jsx` — `rounded-2xl`; indicator rows use `md:grid md:grid-cols-2` so iPad/desktop shows 2-column layout
+- `RankingsPage.jsx` — **mobile: card rows** (`md:hidden`) with 44px+ touch targets and chevron; **desktop/tablet: table** (`hidden md:block`); both have skeleton loading states; market tabs min-h 44px
+- `TickerSearch.jsx` — input `rounded-xl`, `py-3.5` (52px height, touch-friendly); Analyze button `min-h-[52px]`; placeholder text simplified
+- `WatchlistPanel.jsx` — `w-full md:w-80`; close/remove buttons use inline SVG icons (no text `×`); row min-height 56px; footer respects `env(safe-area-inset-bottom)`; background `bg-[#0a1120]`
+- `MarketNewsFeed.jsx` — greeting card uses `bg-slate-900/70` (no more black/50); mood bar uses `bg-slate-800`; news grid `grid-cols-1 md:grid-cols-2 lg:grid-cols-3`; cards `rounded-2xl`
+- `AnalystPanel.jsx`, `KeyDrivers.jsx`, `NewsReferences.jsx` — `rounded-2xl`, `border-slate-700/60`, consistent `bg-slate-900/80 backdrop-blur-sm` surface
+
+### Mobile responsiveness — Complete ✅ (beta 0.1, 2026-06-26)
+- `App.jsx` — header split into two layers: desktop nav row (hidden on mobile, `hidden sm:flex`) + mobile bottom tab bar (`flex sm:hidden`) with underline active indicator; responsive padding `px-3 sm:px-6` / `py-6 sm:py-8`; BETA chip hidden on mobile
+- `TickerSearch.jsx` — input uses `min-w-0` to prevent overflow; button text shortened to `…` on mobile; market tabs + quick-pick chips row is horizontally scrollable (`overflow-x-auto scrollbar-none`); all chips get `shrink-0` so they never wrap
+- `WatchlistPanel.jsx` — drawer goes full-screen on mobile (`w-full sm:w-80`)
+- `index.css` — added `.scrollbar-none` utility (`scrollbar-width: none` + webkit variant) for horizontal scroll containers
+
 ### Visual polish — Complete ✅ (2026-06-24)
 - `TerrariaBackground.jsx` (NEW) — fixed SVG background: dark navy sky, 110-star field, 9×9 pixel moon with glow halo, dark pixel clouds, 5 pixel trees, 16px-grid grass+dirt ground strip. Kept as file but not rendered (image background replaced it).
 - `ImageBackground.jsx` (NEW) — plain `<img>` with inline absolute positioning (`position:absolute; width:100%; height:100%; object-fit:cover`), `fetchPriority="high"`, `opacity:0` → `0.65` fade on `onLoad`. Drop `frontend/public/bg.jpg` to activate.
@@ -329,6 +350,7 @@ Interactive docs at **http://localhost:8000/docs** when server is running.
 
 ## Claude Code skills
 - `/scrutinize` — installed at `~/.claude/commands/scrutinize.md` (user-level, available in all projects). Outsider-perspective end-to-end review of a plan, PR, or code change. Source file lives at `scrutinize/SKILL.md` in this repo. Requires a Claude Code restart to activate after first install.
+- `ui-ux-pro-max` — installed at `.claude/skills/ui-ux-pro-max/` (project-level). Design intelligence skill: 67 styles, 96 palettes, 57 font pairings, 25 chart types, React/Tailwind/shadcn stack guidelines. Installed via `uipro init --ai claude` (CLI tool at `/opt/homebrew/bin/uipro` v2.2.3). Auto-triggers on UI/UX work. Core usage: `python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<product keywords>" --design-system -p "Project Name"` → returns full token system (palette, typography, effects, anti-patterns). Supports `--domain style|color|typography|ux|chart|landing` for targeted lookups and `--stack react|nextjs|shadcn|html-tailwind|...` for implementation guidelines.
 
 ## Conventions
 - All backend modules use relative imports (`from ..data.fetcher import ...`)
