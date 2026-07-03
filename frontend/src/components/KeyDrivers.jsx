@@ -1,13 +1,13 @@
 const SENT_STYLE = {
-  bullish: { color: '#34F5A0', border: 'rgba(52,245,160,0.4)', bg: 'rgba(52,245,160,0.08)' },
-  bearish: { color: '#FF8FA0', border: 'rgba(255,143,160,0.4)', bg: 'rgba(255,143,160,0.08)' },
-  neutral: { color: '#3DE0E0', border: 'rgba(61,224,224,0.4)', bg: 'rgba(61,224,224,0.08)' },
+  bullish: { color: '#3DFFA8', border: 'rgba(61,255,168,0.4)', bg: 'rgba(61,255,168,0.08)' },
+  bearish: { color: '#FF8FA6', border: 'rgba(255,143,166,0.4)', bg: 'rgba(255,143,166,0.08)' },
+  neutral: { color: '#45E8E8', border: 'rgba(69,232,232,0.4)', bg: 'rgba(69,232,232,0.08)' },
 }
 
 const IMPACT_STYLE = {
-  HIGH:   { color: '#FF8FA0', bg: 'rgba(255,143,160,0.1)' },
-  MEDIUM: { color: '#3DE0E0', bg: 'rgba(61,224,224,0.1)' },
-  LOW:    { color: 'var(--bio-dim)', bg: 'rgba(30,58,44,0.5)' },
+  HIGH:   { color: '#FF8FA6', bg: 'rgba(255,143,166,0.1)' },
+  MEDIUM: { color: '#45E8E8', bg: 'rgba(69,232,232,0.1)' },
+  LOW:    { color: 'var(--bio-dim)', bg: 'rgba(29,58,43,0.5)' },
 }
 
 function timeAgo(hours) {
@@ -22,9 +22,8 @@ export default function KeyDrivers({ articles }) {
   if (!drivers.length) return null
 
   return (
-    <div className="rounded-3xl p-4 md:p-5 backdrop-blur-sm"
-         style={{ background: 'rgba(14,28,22,0.78)', border: '1px solid var(--bio-border)' }}>
-      <h3 className="font-serif text-sm font-semibold mb-4" style={{ color: 'var(--bio-text)' }}>
+    <div className="bio-card rounded-[30px_24px_32px_26px] p-4 md:p-5">
+      <h3 className="font-serif text-base font-semibold mb-4" style={{ color: 'var(--bio-text)' }}>
         Key News Drivers
       </h3>
 
@@ -33,8 +32,8 @@ export default function KeyDrivers({ articles }) {
           const imp  = IMPACT_STYLE[a.impact_weight] ?? IMPACT_STYLE.LOW
           const sent = SENT_STYLE[a.sentiment] ?? SENT_STYLE.neutral
           return (
-            <div key={i} className="rounded-2xl p-3 transition-colors"
-                 style={{ background: 'rgba(30,58,44,0.3)', border: '1px solid var(--bio-border)' }}>
+            <div key={i} className="rounded-[18px_14px_18px_16px] p-3 transition-colors"
+                 style={{ background: 'rgba(29,58,43,0.3)', border: '1px solid var(--bio-border)' }}>
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-xs font-medium" style={{ color: 'var(--bio-muted)' }}>{a.source}</span>
                 <span className="text-xs" style={{ color: 'var(--bio-dim)' }}>{timeAgo(a.hours_ago)}</span>
@@ -44,7 +43,7 @@ export default function KeyDrivers({ articles }) {
                 <a href={a.url} target="_blank" rel="noopener noreferrer"
                    className="text-sm leading-snug line-clamp-2 block mb-2 transition-colors"
                    style={{ color: 'var(--bio-text)' }}
-                   onMouseEnter={e => e.target.style.color = '#34F5A0'}
+                   onMouseEnter={e => e.target.style.color = '#3DFFA8'}
                    onMouseLeave={e => e.target.style.color = 'var(--bio-text)'}>
                   {a.headline}
                 </a>

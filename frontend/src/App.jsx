@@ -24,26 +24,46 @@ const LOADING_STEPS = [
 const TICKER_TAPE = 'AAPL +1.2%  NVDA +3.4%  BTC +2.1%  SPY +0.8%  TSLA -0.6%  AMZN +1.9%  GOOGL +0.5%  META +2.3%  QQQ +1.1%  ETH +4.2%  '
 const MONEY_PARTICLES = ['$', '$', '💵', '$', '₿', '$']
 
-// ── Biomimetic background: morphing bioluminescent cells that breathe + drift ──
+const PLANKTON = [
+  { left: '6%',  size: 3, o: 0.5,  dur: 30, delay: 0,   color: 'rgba(61,255,168,0.8)' },
+  { left: '15%', size: 2, o: 0.35, dur: 24, delay: 6,   color: 'rgba(69,232,232,0.7)' },
+  { left: '26%', size: 4, o: 0.4,  dur: 38, delay: 12,  color: 'rgba(61,255,168,0.6)' },
+  { left: '38%', size: 2, o: 0.3,  dur: 27, delay: 3,   color: 'rgba(255,143,166,0.55)' },
+  { left: '49%', size: 3, o: 0.45, dur: 33, delay: 17,  color: 'rgba(61,255,168,0.7)' },
+  { left: '61%', size: 2, o: 0.3,  dur: 22, delay: 9,   color: 'rgba(69,232,232,0.6)' },
+  { left: '72%', size: 4, o: 0.4,  dur: 40, delay: 1,   color: 'rgba(61,255,168,0.55)' },
+  { left: '83%', size: 2, o: 0.35, dur: 26, delay: 14,  color: 'rgba(69,232,232,0.7)' },
+  { left: '92%', size: 3, o: 0.45, dur: 31, delay: 7,   color: 'rgba(61,255,168,0.75)' },
+]
+
+// ── Ambient deep-water field: dim drifting cells + rising plankton motes.
+//    Deliberately quiet — the only organism that visibly breathes is the verdict. ──
 function BiomimeticBackground() {
   const blobs = [
-    { color: 'rgba(52,245,160,0.16)',  size: 460, top: '-8%',  left: '-6%',  dur: 22, mdur: 16 },
-    { color: 'rgba(61,224,224,0.12)',  size: 380, top: '40%',  left: '70%',  dur: 28, mdur: 20 },
-    { color: 'rgba(255,143,160,0.10)', size: 300, top: '72%',  left: '8%',   dur: 25, mdur: 18 },
-    { color: 'rgba(52,245,160,0.09)',  size: 240, top: '12%',  left: '52%',  dur: 30, mdur: 22 },
+    { color: 'rgba(61,255,168,0.09)', size: 480, top: '-10%', left: '-8%', dur: 34, mdur: 24 },
+    { color: 'rgba(69,232,232,0.07)', size: 400, top: '44%',  left: '72%', dur: 40, mdur: 28 },
+    { color: 'rgba(255,143,166,0.05)', size: 320, top: '74%', left: '6%',  dur: 37, mdur: 26 },
   ]
   return (
     <div className="fixed inset-0 overflow-hidden" style={{ zIndex: -10, background: 'var(--bio-bg)' }}>
       <div className="absolute inset-0"
-           style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(52,245,160,0.05) 0%, transparent 55%)' }} />
+           style={{ background: 'radial-gradient(ellipse at 50% -10%, rgba(61,255,168,0.045) 0%, transparent 55%)' }} />
       {blobs.map((b, i) => (
-        <div key={i} className="absolute"
+        <div key={i} className="absolute bio-blob"
              style={{
                top: b.top, left: b.left, width: b.size, height: b.size,
                background: b.color,
-               filter: 'blur(60px)',
+               filter: 'blur(70px)',
                animation: `blobMorph ${b.mdur}s var(--morph-ease) infinite, drift ${b.dur}s ease-in-out infinite`,
              }} />
+      ))}
+      {PLANKTON.map((m, i) => (
+        <span key={i} className="plankton"
+              style={{
+                left: m.left, width: m.size, height: m.size,
+                background: m.color, boxShadow: `0 0 ${m.size * 2}px ${m.color}`,
+                '--mote-o': m.o, '--mote-dur': `${m.dur}s`, '--mote-delay': `${m.delay}s`,
+              }} />
       ))}
     </div>
   )
@@ -56,17 +76,17 @@ function MoneyLoader({ step }) {
         {MONEY_PARTICLES.map((p, i) => (
           <span key={i} className="absolute font-mono font-bold text-sm pointer-events-none"
             style={{
-              color: ['#34F5A0','#3DE0E0','#FF8FA0','#34F5A0','#3DE0E0','#34F5A0'][i],
+              color: ['#3DFFA8','#45E8E8','#FF8FA6','#3DFFA8','#45E8E8','#3DFFA8'][i],
               bottom: '28px', left: `${8 + i * 15}%`,
               animation: 'floatMoney 1.9s ease-out infinite',
               animationDelay: `${i * 0.32}s`,
             }}>{p}</span>
         ))}
         <div style={{ perspective: '280px' }}>
-          <div className="w-20 h-20 flex items-center justify-center text-3xl font-black text-[#07110D]"
+          <div className="w-20 h-20 flex items-center justify-center text-3xl font-black text-[#050E0A]"
                style={{
-                 background: 'radial-gradient(circle at 35% 30%, #5BFFB8, #34F5A0 55%, #1FB87A)',
-                 boxShadow: '0 0 32px rgba(52,245,160,0.5), inset 0 -4px 8px rgba(0,0,0,0.2)',
+                 background: 'radial-gradient(circle at 35% 30%, #7BFFC6, #3DFFA8 55%, #1FB87A)',
+                 boxShadow: '0 0 32px rgba(61,255,168,0.5), inset 0 -4px 8px rgba(0,0,0,0.2)',
                  borderRadius: '42% 58% 63% 37% / 41% 44% 56% 59%',
                  animation: 'coinSpin 1.1s linear infinite, blobMorph 6s var(--morph-ease) infinite',
                  transformStyle: 'preserve-3d',
@@ -79,14 +99,14 @@ function MoneyLoader({ step }) {
           <div key={i} className="w-3 rounded-full origin-bottom"
                style={{
                  height: `${h}px`,
-                 background: i % 2 === 0 ? '#34F5A0' : '#FF8FA0',
+                 background: i % 2 === 0 ? '#3DFFA8' : '#FF8FA6',
                  animation: `candleGrow ${0.55 + i * 0.1}s ease-in-out ${i * 0.08}s infinite alternate`,
                }} />
         ))}
       </div>
 
       <div className="w-full max-w-sm overflow-hidden rounded-2xl py-1.5"
-           style={{ background: 'rgba(14,28,22,0.7)', border: '1px solid var(--bio-border)' }}>
+           style={{ background: 'rgba(11,25,18,0.7)', border: '1px solid var(--bio-border)' }}>
         <div className="flex whitespace-nowrap text-xs font-mono"
              style={{ animation: 'tickerScroll 10s linear infinite', color: 'var(--bio-green)' }}>
           <span className="px-2">{TICKER_TAPE}</span>
@@ -171,7 +191,7 @@ export default function App() {
   const handleRankingSelect = (ticker) => { switchView('analysis'); analyze(ticker) }
 
   const navItemStyle = (active) => active
-    ? { color: 'var(--bio-green)', background: 'rgba(52,245,160,0.1)', border: '1px solid rgba(52,245,160,0.4)' }
+    ? { color: 'var(--bio-green)', background: 'rgba(61,255,168,0.1)', border: '1px solid rgba(61,255,168,0.4)' }
     : { color: 'var(--bio-muted)', border: '1px solid var(--bio-border)' }
 
   return (
@@ -180,19 +200,19 @@ export default function App() {
 
       {/* ── Header ── */}
       <header className="sticky top-0 z-30 backdrop-blur-md"
-              style={{ background: 'rgba(7,17,13,0.88)', borderBottom: '1px solid var(--bio-border)' }}>
+              style={{ background: 'rgba(5,14,10,0.88)', borderBottom: '1px solid var(--bio-border)' }}>
         <div className="max-w-7xl mx-auto px-4 md:px-6">
           <div className="flex items-center justify-between h-14">
 
             {/* Brand */}
             <div className="flex items-center gap-2.5">
               <span className="w-2.5 h-2.5 rounded-full animate-breathe"
-                    style={{ background: 'var(--bio-green)', boxShadow: '0 0 12px var(--bio-green)' }} />
+                    style={{ background: 'var(--bio-green)' }} />
               <span className="font-serif text-lg font-semibold tracking-tight" style={{ color: 'var(--bio-text)' }}>
                 Trade Advisor
               </span>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded-full"
-                    style={{ color: 'var(--bio-green)', border: '1px solid rgba(52,245,160,0.4)', background: 'rgba(52,245,160,0.08)' }}>
+                    style={{ color: 'var(--bio-green)', border: '1px solid rgba(61,255,168,0.4)', background: 'rgba(61,255,168,0.08)' }}>
                 beta
               </span>
             </div>
@@ -237,10 +257,10 @@ export default function App() {
               {loading && <MoneyLoader step={loadingStep} />}
 
               {error && !loading && (
-                <div className="max-w-xl mx-auto text-center p-5 rounded-3xl"
-                     style={{ background: 'rgba(255,143,160,0.08)', border: '1px solid rgba(255,143,160,0.3)', color: 'var(--bio-pink)' }}>
+                <div className="max-w-xl mx-auto text-center p-5 rounded-[30px_22px_30px_24px]"
+                     style={{ background: 'rgba(255,143,166,0.08)', border: '1px solid rgba(255,143,166,0.3)', color: 'var(--bio-pink)' }}>
                   <p className="font-serif text-lg mb-1">Analysis failed</p>
-                  <p className="text-sm" style={{ color: 'rgba(255,143,160,0.75)' }}>{error}</p>
+                  <p className="text-sm" style={{ color: 'rgba(255,143,166,0.75)' }}>{error}</p>
                 </div>
               )}
 
@@ -272,7 +292,7 @@ export default function App() {
 
       {/* ── Mobile bottom nav ── */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 backdrop-blur-md grid grid-cols-3"
-           style={{ background: 'rgba(7,17,13,0.95)', borderTop: '1px solid var(--bio-border)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+           style={{ background: 'rgba(5,14,10,0.95)', borderTop: '1px solid var(--bio-border)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         {[
           { id: 'analysis', label: 'Analysis', Icon: IconChart },
           { id: 'rankings', label: 'Rankings', Icon: IconBars  },

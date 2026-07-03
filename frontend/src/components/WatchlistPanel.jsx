@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { getWatchlist, removeFromWatchlist } from '../api'
 
 const VERDICT_COLOR = {
-  'BUY':          '#34F5A0',
-  'WAIT':         '#3DE0E0',
-  'SELL / AVOID': '#FF8FA0',
+  'BUY':          '#3DFFA8',
+  'WAIT':         '#45E8E8',
+  'SELL / AVOID': '#FF8FA6',
 }
 
 export default function WatchlistPanel({ onClose, onSelect }) {
@@ -29,12 +29,12 @@ export default function WatchlistPanel({ onClose, onSelect }) {
 
   return (
     <>
-      <div className="fixed inset-0 z-40" style={{ background: 'rgba(7,17,13,0.7)', backdropFilter: 'blur(2px)' }} onClick={onClose} />
+      <div className="fixed inset-0 z-40" style={{ background: 'rgba(5,14,10,0.7)', backdropFilter: 'blur(2px)' }} onClick={onClose} />
 
       <div className="fixed right-0 top-0 h-full w-full md:w-80 z-50 flex flex-col shadow-2xl animate-slide-in-right"
-           style={{ background: 'rgba(7,17,13,0.97)', borderLeft: '1px solid var(--bio-border)' }}>
+           style={{ background: 'rgba(5,14,10,0.97)', borderLeft: '1px solid var(--bio-border)' }}>
         <div className="flex items-center justify-between px-4 py-3.5" style={{ borderBottom: '1px solid var(--bio-border)' }}>
-          <h2 className="font-serif font-semibold" style={{ color: 'var(--bio-text)' }}>Watchlist</h2>
+          <h2 className="font-serif text-lg font-semibold" style={{ color: 'var(--bio-text)' }}>Watchlist</h2>
           <button onClick={onClose}
             className="flex items-center justify-center w-10 h-10 rounded-full transition-colors cursor-pointer"
             style={{ color: 'var(--bio-muted)' }}
@@ -53,16 +53,16 @@ export default function WatchlistPanel({ onClose, onSelect }) {
           {!loading && !items.length && (
             <div className="text-center text-sm mt-12 px-6">
               <p className="text-4xl mb-3" style={{ color: 'var(--bio-border)' }}>☆</p>
-              <p style={{ color: 'var(--bio-muted)' }}>No tickers watched yet.</p>
+              <p className="font-serif italic" style={{ color: 'var(--bio-muted)' }}>No tickers watched yet.</p>
               <p className="text-xs mt-1" style={{ color: 'var(--bio-dim)' }}>Tap ☆ Watch on any analysis.</p>
             </div>
           )}
 
           {!loading && items.map(item => (
             <div key={item.ticker} onClick={() => onSelect(item.ticker)}
-              className="flex items-center justify-between px-3 py-3.5 rounded-2xl cursor-pointer transition-colors mb-1 min-h-[56px]"
+              className="flex items-center justify-between px-3 py-3.5 rounded-[18px_14px_18px_16px] cursor-pointer transition-colors mb-1 min-h-[56px]"
               style={{ border: '1px solid transparent' }}
-              onMouseEnter={e => { e.currentTarget.style.background = 'rgba(30,58,44,0.4)'; e.currentTarget.style.borderColor = 'var(--bio-border)' }}
+              onMouseEnter={e => { e.currentTarget.style.background = 'rgba(29,58,43,0.4)'; e.currentTarget.style.borderColor = 'var(--bio-border)' }}
               onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'transparent' }}>
               <div className="min-w-0 flex-1 mr-2">
                 <span className="font-mono font-semibold truncate block" style={{ color: 'var(--bio-text)' }}>{item.ticker}</span>
@@ -83,7 +83,7 @@ export default function WatchlistPanel({ onClose, onSelect }) {
               <button onClick={(e) => remove(item.ticker, e)}
                 className="flex items-center justify-center w-9 h-9 rounded-full transition-colors cursor-pointer"
                 style={{ color: 'var(--bio-dim)' }}
-                onMouseEnter={e => e.currentTarget.style.color = '#FF8FA0'}
+                onMouseEnter={e => e.currentTarget.style.color = '#FF8FA6'}
                 onMouseLeave={e => e.currentTarget.style.color = 'var(--bio-dim)'}
                 title="Remove" aria-label={`Remove ${item.ticker}`}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
@@ -95,7 +95,7 @@ export default function WatchlistPanel({ onClose, onSelect }) {
         </div>
 
         <div className="px-4 py-3" style={{ borderTop: '1px solid var(--bio-border)', paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}>
-          <p className="text-xs text-center" style={{ color: 'var(--bio-dim)' }}>Auto-refreshes hourly</p>
+          <p className="text-xs text-center font-serif italic" style={{ color: 'var(--bio-dim)' }}>Auto-refreshes hourly</p>
         </div>
       </div>
     </>
