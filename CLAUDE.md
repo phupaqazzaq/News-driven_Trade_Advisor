@@ -236,14 +236,16 @@ Several full-app visual restyles were built using the `ui-ux-pro-max` skill, eac
 | Swiss Modernism 2.0 | preserved | `swiss-modern` | — | Gold `#F59E0B` accent on `#0F172A`, strict 1px grid lines, uppercase tracking-widest, no glows. |
 
 ### Fable 5 variants (reimagined from Opus originals)
-Each `fable_*` branch starts from the corresponding Opus branch and reimagines that aesthetic — same features, same component boundaries, Fable free to improve execution. Prompt file: `fabel_redisign.md`.
+Each `fable_*` branch starts from the corresponding Opus branch and reimagines that aesthetic — same features, same component boundaries, Fable free to improve execution. Prompt file: `fabel_redisign.md`. All branches pushed to GitHub; Railway deploys blocked as of 2026-07-03 ("all available resources used" — plan limit, resolve in Railway dashboard).
 
-| Theme | State | Branch | Based on |
+**Font readability rule (user feedback, applies to all themes):** decorative/pixel fonts are accents only (brand, verdict, hero headings, 12px+); labels/buttons use a small-size-legible font; body text and data always in a readable font (IBM Plex Mono). Never put display fonts below 10px, never overlay scanlines/effects on top of text.
+
+| Theme | State | Branch | Signature / notes |
 |---|---|---|---|
-| Biomimetic / Organic 2.0 | planned | `fable_biomimetic` | `biomimetic-organic` |
-| Pixel Art / retro 8-bit | planned | `fable_pixel_retro` | `pixel-retro` |
-| Vaporwave | planned | `fable_vaporwave` | `vaporwave-design` |
-| Swiss Modernism 2.0 | planned | `fable_swiss` | `swiss-modern` |
+| Biomimetic / Organic 2.0 | ✅ done (`305393e`) | `fable_biomimetic` | Living verdict cell: visible 4s breathing glow + morphing membrane; ambient plankton motes; asymmetric "grown" corner radii; Lora serif presence; removed competing pulse effects |
+| Pixel Art / retro 8-bit | ✅ done (`8ddcf85`) | `fable_pixel_retro` | Readability-first: Press Start 2P ≥12px accents only, Silkscreen labels, IBM Plex Mono body; scanlines moved behind content; pixel-shadow boxes + Sweetie 16 kept |
+| Vaporwave — Miami Vice + NCS | ✅ done (`978055e`) | `fable_vaporwave` | Miami sunset horizon: banded retro sun pulsing as NCS-visualizer core w/ beat rings, EQ bars on horizon, scrolling perspective grid, swaying palms, Mr Dafoe neon script brand w/ flicker, breathing verdict badge |
+| Swiss Modernism 2.0 | planned | `fable_swiss` | based on `swiss-modern` |
 
 **To switch the live theme:** `git checkout main`, merge the desired theme branch (or reset main to the tag/commit), `git push origin main --force`, then `railway up --detach --service trade-advisor`. Always verify the rollback tag still points where you expect before force-pushing.
 
