@@ -2,42 +2,43 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── Vaporwave color tokens ── */
+/* ── Miami Vice vaporwave tokens ── */
 :root {
-  --vapor-pink:    #FF71CE;
-  --vapor-cyan:    #01CDFE;
-  --vapor-mint:    #05FFA1;
-  --vapor-purple:  #B967FF;
-  --vapor-magenta: #FF355E;
-  --vapor-bg:      #0d0015;
-  --vapor-surface: #130028;
-  --vapor-text:    #e8d5ff;
+  --vice-pink:    #FF71CE;
+  --vice-cyan:    #01CDFE;
+  --vice-mint:    #05FFA1;
+  --vice-purple:  #B967FF;
+  --vice-red:     #FF355E;
+  --vice-orange:  #FF9E4F;
+  --vice-bg:      #0D0015;
+  --vice-surface: #130028;
+  --vice-text:    #E8D5FF;
 }
 
 body {
   margin: 0;
-  background-color: var(--vapor-bg);
-  font-family: 'Inter', system-ui, sans-serif;
-  color: var(--vapor-text);
+  background-color: var(--vice-bg);
+  font-family: 'Montserrat', system-ui, sans-serif;
+  color: var(--vice-text);
 }
 
-/* VHS scanlines — subtle, respects reduced-motion */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 9000;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 3px,
-    rgba(0, 0, 0, 0.04) 3px,
-    rgba(0, 0, 0, 0.04) 4px
-  );
+.font-script { font-family: 'Mr Dafoe', cursive; }
+
+/* Section label — Miami deco uppercase */
+.vice-label {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: rgba(185,103,255,0.75);
 }
-@media (prefers-reduced-motion: reduce) {
-  body::before { display: none; }
+
+/* Card surface */
+.vice-card {
+  background: rgba(19,0,40,0.8);
+  border: 1px solid rgba(185,103,255,0.22);
+  backdrop-filter: blur(6px);
 }
 
 /* Recharts tooltip */
@@ -45,30 +46,84 @@ body::before {
   background-color: #1a0035 !important;
   border-color: rgba(185,103,255,0.4) !important;
   border-radius: 8px !important;
-  color: #e8d5ff !important;
+  color: #E8D5FF !important;
 }
 
 /* Thin scrollbar */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
-::-webkit-scrollbar-track { background: #0d0015; }
+::-webkit-scrollbar-track { background: #0D0015; }
 ::-webkit-scrollbar-thumb { background: rgba(185,103,255,0.4); border-radius: 4px; }
 
 .scrollbar-none { scrollbar-width: none; }
 .scrollbar-none::-webkit-scrollbar { display: none; }
 
-/* ── Neon glow utilities — the signature elements ── */
-.glow-mint    { text-shadow: 0 0 16px rgba(5,255,161,0.9),   0 0 36px rgba(5,255,161,0.4); }
-.glow-purple  { text-shadow: 0 0 16px rgba(185,103,255,0.9), 0 0 32px rgba(185,103,255,0.4); }
-.glow-magenta { text-shadow: 0 0 16px rgba(255,53,94,0.9),   0 0 32px rgba(255,53,94,0.4); }
-.glow-pink    { text-shadow: 0 0 14px rgba(255,113,206,0.85); }
-.glow-cyan    { text-shadow: 0 0 14px rgba(1,205,254,0.85); }
+/* ── Neon glow utilities ── */
+.glow-mint   { text-shadow: 0 0 16px rgba(5,255,161,0.9),   0 0 36px rgba(5,255,161,0.4); }
+.glow-cyan   { text-shadow: 0 0 16px rgba(1,205,254,0.9),   0 0 32px rgba(1,205,254,0.4); }
+.glow-red    { text-shadow: 0 0 16px rgba(255,53,94,0.9),   0 0 32px rgba(255,53,94,0.4); }
+.glow-pink   { text-shadow: 0 0 14px rgba(255,113,206,0.85), 0 0 30px rgba(255,113,206,0.4); }
+.glow-purple { text-shadow: 0 0 14px rgba(185,103,255,0.85); }
 
 /* iOS bottom nav clearance */
 .pb-bottom-nav {
   padding-bottom: max(80px, calc(64px + env(safe-area-inset-bottom, 0px)));
 }
 
-/* ── Animations ── */
+/* ══ SIGNATURE: the Miami sunset horizon ══
+   Banded sun sinking behind an endlessly scrolling neon grid,
+   palms swaying at the edges. All of it lives at z -10. */
+@keyframes gridScroll {
+  from { background-position-y: 0px; }
+  to   { background-position-y: 60px; }
+}
+@keyframes sunPulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50%      { opacity: 0.85; transform: scale(1.04); }
+}
+@keyframes horizonPulse {
+  0%, 100% { opacity: 0.5; }
+  50%      { opacity: 1; }
+}
+@keyframes palmSway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50%      { transform: rotate(1.2deg); }
+}
+@keyframes neonFlicker {
+  0%, 100% { opacity: 1; }
+  91.5%    { opacity: 1; }
+  92%      { opacity: 0.55; }
+  92.5%    { opacity: 1; }
+  95%      { opacity: 1; }
+  95.5%    { opacity: 0.7; }
+  96%      { opacity: 1; }
+}
+@keyframes neonBreathe {
+  0%, 100% { filter: drop-shadow(0 0 6px currentColor); }
+  50%      { filter: drop-shadow(0 0 16px currentColor); }
+}
+/* NCS-visualizer motion: beat rings expanding from the sun core,
+   EQ bars dancing on the horizon, badge glow breathing to the beat */
+@keyframes beatRing {
+  0%   { transform: scale(1);    opacity: 0.55; }
+  100% { transform: scale(2.15); opacity: 0; }
+}
+@keyframes eqBar {
+  from { transform: scaleY(0.25); }
+  to   { transform: scaleY(1); }
+}
+@keyframes badgeBreathe {
+  0%, 100% { box-shadow: 0 0 12px var(--badge-glow), inset 0 0 8px rgba(255,255,255,0.03); }
+  50%      { box-shadow: 0 0 32px var(--badge-glow), inset 0 0 14px rgba(255,255,255,0.06); }
+}
+.animate-badge-breathe { animation: badgeBreathe 3s ease-in-out infinite; }
+
+.animate-grid-scroll  { animation: gridScroll 2.4s linear infinite; }
+.animate-sun-pulse    { animation: sunPulse 7s ease-in-out infinite; }
+.animate-palm-sway    { animation: palmSway 6s ease-in-out infinite; transform-origin: bottom center; }
+.animate-neon-flicker { animation: neonFlicker 9s linear infinite; }
+.animate-neon-breathe { animation: neonBreathe 3.5s ease-in-out infinite; }
+
+/* ── Page / view animations ── */
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -94,7 +149,7 @@ body::before {
   100% { transform: rotateY(360deg); }
 }
 @keyframes floatMoney {
-  0%   { transform: translateY(0) scale(1);    opacity: 1; }
+  0%   { transform: translateY(0) scale(1);       opacity: 1; }
   75%  { transform: translateY(-55px) scale(0.8); opacity: 0.4; }
   100% { transform: translateY(-70px) scale(0.5); opacity: 0; }
 }
@@ -106,13 +161,19 @@ body::before {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
 }
-@keyframes horizonPulse {
-  0%, 100% { opacity: 0.5; }
-  50%       { opacity: 1; }
-}
 
-.animate-fade-in      { animation: fadeInUp 0.4s ease-out both; }
-.animate-fade         { animation: fadeIn 0.3s ease-out both; }
+.animate-fade-in        { animation: fadeInUp 0.4s ease-out both; }
+.animate-fade           { animation: fadeIn 0.3s ease-out both; }
 .animate-slide-in-right { animation: slideInRight 0.25s cubic-bezier(0.16,1,0.3,1) both; }
-.animate-view-right   { animation: viewSlideFromRight 0.38s cubic-bezier(0.16,1,0.3,1) both; }
-.animate-view-left    { animation: viewSlideFromLeft  0.38s cubic-bezier(0.16,1,0.3,1) both; }
+.animate-view-right     { animation: viewSlideFromRight 0.38s cubic-bezier(0.16,1,0.3,1) both; }
+.animate-view-left      { animation: viewSlideFromLeft  0.38s cubic-bezier(0.16,1,0.3,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-grid-scroll, .animate-sun-pulse, .animate-palm-sway,
+  .animate-neon-flicker, .animate-neon-breathe, .animate-badge-breathe,
+  .animate-fade-in, .animate-fade, .animate-slide-in-right,
+  .animate-view-right, .animate-view-left,
+  *[style*="beatRing"], *[style*="eqBar"] {
+    animation: none !important;
+  }
+}

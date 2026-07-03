@@ -4,23 +4,24 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans:  ['Inter', 'system-ui', 'sans-serif'],
-        mono:  ['VT323', 'Fira Code', 'ui-monospace', 'monospace'],
-        pixel: ['"Press Start 2P"', 'monospace'],
+        sans:   ['Montserrat', 'system-ui', 'sans-serif'],
+        mono:   ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+        script: ['"Mr Dafoe"', 'cursive'],
       },
       colors: {
-        vapor: {
+        vice: {
           pink:    '#FF71CE',
           cyan:    '#01CDFE',
           mint:    '#05FFA1',
           purple:  '#B967FF',
-          magenta: '#FF355E',
-          bg:      '#0d0015',
+          red:     '#FF355E',
+          orange:  '#FF9E4F',
+          bg:      '#0D0015',
           surface: '#130028',
+          text:    '#E8D5FF',
         },
       },
     },
   },
   plugins: [],
 }
-

@@ -24,44 +24,116 @@ const LOADING_STEPS = [
 const TICKER_TAPE = 'AAPL +1.2%  NVDA +3.4%  BTC +2.1%  SPY +0.8%  TSLA -0.6%  AMZN +1.9%  GOOGL +0.5%  META +2.3%  QQQ +1.1%  ETH +4.2%  '
 const MONEY_PARTICLES = ['$', '$', '💵', '$', '₿', '$']
 
-// ── Vaporwave background: perspective grid + atmospheric glow ──
-function VaporwaveBackground() {
+const EQ_BARS = Array.from({ length: 32 }, (_, i) => ({
+  dur: 0.6 + ((i * 7) % 10) * 0.09,
+  delay: ((i * 13) % 8) * 0.11,
+  max: 10 + ((i * 11) % 22),
+}))
+
+function Palm({ side }) {
   return (
-    <div className="fixed inset-0 overflow-hidden" style={{ zIndex: -10, background: 'var(--vapor-bg)' }}>
-      {/* Top atmospheric purple glow */}
-      <div className="absolute inset-x-0 top-0"
-           style={{ height: '45%', background: 'linear-gradient(180deg, rgba(185,103,255,0.10) 0%, transparent 100%)' }} />
+    <svg width="130" height="190" viewBox="0 0 140 200" fill="#08000F"
+         className="animate-palm-sway"
+         style={{ [side]: '-16px', position: 'absolute', bottom: 0, opacity: 0.9,
+                  transform: side === 'right' ? 'scaleX(-1)' : undefined }}>
+      <path d="M68 200 Q60 140 72 95 L80 97 Q70 142 78 200 Z" />
+      <path d="M75 96 Q40 70 12 78 Q45 88 72 102 Z" />
+      <path d="M75 96 Q100 62 132 72 Q100 84 78 102 Z" />
+      <path d="M74 95 Q60 55 30 45 Q62 72 72 100 Z" />
+      <path d="M76 95 Q88 52 118 42 Q90 70 78 100 Z" />
+      <path d="M75 94 Q72 48 52 30 Q80 55 79 98 Z" />
+      <path d="M75 94 Q80 46 100 30 Q78 58 73 98 Z" />
+      <circle cx="70" cy="99" r="5" /><circle cx="80" cy="101" r="5" />
+    </svg>
+  )
+}
 
-      {/* Ambient pink orb */}
-      <div className="absolute left-1/2 -translate-x-1/2"
-           style={{
-             top: '18%', width: 360, height: 360,
-             borderRadius: '50%',
-             background: 'radial-gradient(circle, rgba(255,113,206,0.07) 0%, rgba(185,103,255,0.04) 55%, transparent 70%)',
-             filter: 'blur(48px)',
-           }} />
+// ── Signature: Miami sunset horizon — banded sun pulsing like an NCS
+//    visualizer core (beat rings + EQ bars on the horizon), endless
+//    scrolling neon grid, palms swaying at the edges. ──
+function MiamiBackground() {
+  return (
+    <div className="fixed inset-0 overflow-hidden" style={{ zIndex: -10, background: 'var(--vice-bg)' }}>
 
-      {/* Horizon glow line */}
+      {/* Sky: dusk gradient */}
+      <div className="absolute inset-x-0 top-0 overflow-hidden" style={{ height: '52%' }}>
+        <div className="absolute inset-0"
+             style={{ background: 'linear-gradient(180deg, #0D0015 0%, #1B0338 48%, #3D0A50 78%, rgba(255,41,117,0.28) 100%)' }} />
+
+        {/* NCS-style beat rings emanating from the sun */}
+        {[0, 1, 2].map(i => (
+          <div key={i} className="absolute left-1/2 rounded-full pointer-events-none"
+               style={{
+                 bottom: -105, width: 210, height: 210, marginLeft: -105,
+                 border: '1.5px solid rgba(255,113,206,0.5)',
+                 animation: `beatRing 3.6s cubic-bezier(0.2, 0.6, 0.4, 1) ${i * 1.2}s infinite`,
+               }} />
+        ))}
+
+        {/* Sun glow halo — breathes */}
+        <div className="absolute left-1/2 animate-sun-pulse rounded-full pointer-events-none"
+             style={{
+               bottom: -150, width: 320, height: 320, marginLeft: -160,
+               background: 'radial-gradient(circle, rgba(255,41,117,0.4) 0%, rgba(255,158,79,0.15) 45%, transparent 68%)',
+               filter: 'blur(28px)',
+             }} />
+
+        {/* Banded retro sun */}
+        <div className="absolute left-1/2 rounded-full"
+             style={{
+               bottom: -105, width: 210, height: 210, marginLeft: -105,
+               background: 'linear-gradient(180deg, #FFD319 0%, #FF9E4F 38%, #FF2975 72%, #FF71CE 100%)',
+               WebkitMaskImage: 'repeating-linear-gradient(0deg, transparent 0px, transparent 5px, #000 5px, #000 17px)',
+               maskImage: 'repeating-linear-gradient(0deg, transparent 0px, transparent 5px, #000 5px, #000 17px)',
+             }} />
+      </div>
+
+      {/* Horizon line — pulsing neon */}
       <div className="absolute inset-x-0"
            style={{
-             bottom: '48%', height: 2,
-             background: 'linear-gradient(90deg, transparent 0%, rgba(1,205,254,0.5) 30%, rgba(255,113,206,0.6) 50%, rgba(1,205,254,0.5) 70%, transparent 100%)',
+             top: '52%', height: 2, marginTop: -1,
+             background: 'linear-gradient(90deg, transparent 0%, rgba(1,205,254,0.6) 25%, rgba(255,113,206,0.85) 50%, rgba(1,205,254,0.6) 75%, transparent 100%)',
              animation: 'horizonPulse 4s ease-in-out infinite',
+             boxShadow: '0 0 18px rgba(255,113,206,0.5)',
            }} />
 
-      {/* Perspective grid floor */}
-      <div className="absolute inset-x-0 bottom-0"
-           style={{
-             height: '50%',
-             backgroundImage: `
-               linear-gradient(rgba(185,103,255,0.3) 1px, transparent 1px),
-               linear-gradient(90deg, rgba(1,205,254,0.18) 1px, transparent 1px)
-             `,
-             backgroundSize: '60px 60px',
-             transform: 'perspective(600px) rotateX(72deg)',
-             transformOrigin: 'bottom center',
-             opacity: 0.4,
-           }} />
+      {/* EQ visualizer bars rising from the horizon */}
+      <div className="absolute inset-x-0 flex items-end justify-center gap-[3px] pointer-events-none"
+           style={{ bottom: '48%', height: 34, paddingBottom: 2 }}>
+        {EQ_BARS.map((b, i) => (
+          <span key={i} className="w-1 rounded-t-sm origin-bottom"
+                style={{
+                  height: b.max,
+                  background: i % 2 === 0 ? 'rgba(1,205,254,0.55)' : 'rgba(255,113,206,0.55)',
+                  animation: `eqBar ${b.dur}s ease-in-out ${b.delay}s infinite alternate`,
+                }} />
+        ))}
+      </div>
+
+      {/* Scrolling perspective grid floor */}
+      <div className="absolute inset-x-0 bottom-0 overflow-hidden" style={{ height: '48%' }}>
+        <div className="absolute animate-grid-scroll"
+             style={{
+               inset: '-60px -20%',
+               backgroundImage: `
+                 linear-gradient(rgba(255,113,206,0.32) 1.5px, transparent 1.5px),
+                 linear-gradient(90deg, rgba(1,205,254,0.2) 1.5px, transparent 1.5px)
+               `,
+               backgroundSize: '60px 60px',
+               transform: 'perspective(500px) rotateX(68deg)',
+               transformOrigin: 'top center',
+             }} />
+        <div className="absolute inset-0"
+             style={{ background: 'linear-gradient(180deg, transparent 0%, rgba(13,0,21,0.85) 90%)' }} />
+      </div>
+
+      {/* Palms */}
+      <Palm side="left" />
+      <Palm side="right" />
+
+      {/* VHS scanlines — behind content, never over text */}
+      <div className="absolute inset-0 pointer-events-none"
+           style={{ background: 'repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.07) 3px, rgba(0,0,0,0.07) 4px)' }} />
     </div>
   )
 }
@@ -71,48 +143,47 @@ function MoneyLoader({ step }) {
     <div className="flex flex-col items-center justify-center py-20 gap-6 select-none">
       <div className="relative flex items-end justify-center w-36 h-32">
         {MONEY_PARTICLES.map((p, i) => (
-          <span key={i}
-            className="absolute font-mono font-bold text-sm pointer-events-none"
+          <span key={i} className="absolute font-mono font-bold text-sm pointer-events-none"
             style={{
-              color: ['#FF71CE','#01CDFE','#05FFA1','#B967FF','#FF71CE','#01CDFE'][i],
+              color: ['#FF71CE','#01CDFE','#05FFA1','#B967FF','#FF9E4F','#01CDFE'][i],
               bottom: '28px', left: `${8 + i * 15}%`,
-              animation: `floatMoney 1.9s ease-out infinite`,
+              animation: 'floatMoney 1.9s ease-out infinite',
               animationDelay: `${i * 0.32}s`,
             }}>{p}</span>
         ))}
         <div style={{ perspective: '280px' }}>
-          <div className="w-20 h-20 rounded-full flex items-center justify-center text-3xl font-black"
+          <div className="w-20 h-20 rounded-full flex items-center justify-center text-3xl font-black text-white"
                style={{
-                 background: 'radial-gradient(circle at 35% 30%, #FF71CE, #B967FF 55%, #01CDFE)',
-                 boxShadow: '0 0 28px rgba(255,113,206,0.6), 0 4px 12px rgba(0,0,0,0.5), inset 0 -4px 8px rgba(0,0,0,0.3)',
+                 background: 'radial-gradient(circle at 35% 30%, #FFD319, #FF9E4F 40%, #FF2975 75%, #FF71CE)',
+                 boxShadow: '0 0 28px rgba(255,113,206,0.6), inset 0 -4px 8px rgba(0,0,0,0.3)',
                  animation: 'coinSpin 1.1s linear infinite',
                  transformStyle: 'preserve-3d',
-                 color: '#fff',
                }}>$</div>
         </div>
       </div>
 
       <div className="flex items-end gap-1.5 h-10">
-        {[28,20,38,16,32,22,40].map((h, i) => (
+        {[28, 20, 38, 16, 32, 22, 40].map((h, i) => (
           <div key={i} className="w-3 rounded-sm origin-bottom"
                style={{
                  height: `${h}px`,
                  background: i % 2 === 0 ? '#05FFA1' : '#FF71CE',
-                 animation: `candleGrow ${0.55+i*0.1}s ease-in-out ${i*0.08}s infinite alternate`,
+                 animation: `candleGrow ${0.55 + i * 0.1}s ease-in-out ${i * 0.08}s infinite alternate`,
                }} />
         ))}
       </div>
 
       <div className="w-full max-w-sm overflow-hidden rounded-lg py-1.5"
            style={{ background: 'rgba(19,0,40,0.7)', border: '1px solid rgba(185,103,255,0.3)' }}>
-        <div className="flex gap-0 whitespace-nowrap text-xs font-mono"
+        <div className="flex whitespace-nowrap text-xs font-mono"
              style={{ animation: 'tickerScroll 10s linear infinite', color: '#01CDFE' }}>
           <span className="px-2">{TICKER_TAPE}</span>
           <span className="px-2">{TICKER_TAPE}</span>
         </div>
       </div>
 
-      <p key={step} className="text-sm font-medium animate-fade" style={{ color: '#B967FF' }}>
+      <p key={step} className="text-sm font-semibold uppercase tracking-widest animate-fade"
+         style={{ color: '#B967FF' }}>
         {LOADING_STEPS[step]}
       </p>
     </div>
@@ -144,19 +215,19 @@ function IconStar() {
 }
 
 export default function App() {
-  const [result, setResult]           = useState(null)
-  const [loading, setLoading]         = useState(false)
-  const [error, setError]             = useState(null)
+  const [result, setResult]               = useState(null)
+  const [loading, setLoading]             = useState(false)
+  const [error, setError]                 = useState(null)
   const [showWatchlist, setShowWatchlist] = useState(false)
-  const [loadingStep, setLoadingStep] = useState(0)
-  const [view, setView]               = useState('analysis')
-  const [rankInfo, setRankInfo]       = useState(null)
-  const prevViewRef                   = useRef('analysis')
+  const [loadingStep, setLoadingStep]     = useState(0)
+  const [view, setView]                   = useState('analysis')
+  const [rankInfo, setRankInfo]           = useState(null)
+  const prevViewRef                       = useRef('analysis')
 
   useEffect(() => {
     if (!loading) return
     setLoadingStep(0)
-    const id = setInterval(() => setLoadingStep(s => (s+1) % LOADING_STEPS.length), 3500)
+    const id = setInterval(() => setLoadingStep(s => (s + 1) % LOADING_STEPS.length), 3500)
     return () => clearInterval(id)
   }, [loading])
 
@@ -188,60 +259,51 @@ export default function App() {
 
   const handleRankingSelect = (ticker) => { switchView('analysis'); analyze(ticker) }
 
-  const navBtnClass = (id) => {
-    const active = (id !== 'watchlist' && view === id)
-    return `flex flex-col items-center justify-center gap-1 py-3 min-h-[52px]
-            transition-colors cursor-pointer
-            ${active ? '' : 'opacity-40 active:opacity-70'}`
-  }
+  const navItemStyle = (active) => active
+    ? { color: '#FF71CE', background: 'rgba(255,113,206,0.1)', border: '1px solid rgba(255,113,206,0.45)' }
+    : { color: 'rgba(232,213,255,0.55)', border: '1px solid rgba(185,103,255,0.22)' }
 
   return (
-    <div className="min-h-screen" style={{ color: 'var(--vapor-text)' }}>
-      <VaporwaveBackground />
+    <div className="min-h-screen" style={{ color: 'var(--vice-text)' }}>
+      <MiamiBackground />
 
       {/* ── Header ── */}
       <header className="sticky top-0 z-30 backdrop-blur-md"
-              style={{ background: 'rgba(13,0,21,0.92)', borderBottom: '1px solid rgba(185,103,255,0.2)' }}>
+              style={{ background: 'rgba(13,0,21,0.9)', borderBottom: '1px solid rgba(185,103,255,0.22)' }}>
         <div className="max-w-7xl mx-auto px-4 md:px-6">
           <div className="flex items-center justify-between h-14">
 
-            {/* Brand */}
-            <div className="flex items-center gap-2.5">
-              <span className="font-pixel text-[10px] leading-tight tracking-tight"
-                    style={{ background: 'linear-gradient(90deg, #FF71CE, #B967FF, #01CDFE)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-                TRADE<br className="hidden" /> ADVISOR
+            {/* Brand — neon script sign */}
+            <div className="flex items-center gap-3">
+              <span className="font-script text-2xl leading-none animate-neon-flicker"
+                    style={{ color: '#FF71CE', textShadow: '0 0 12px rgba(255,113,206,0.9), 0 0 30px rgba(255,113,206,0.5)' }}>
+                Trade Advisor
               </span>
-              <span className="font-pixel text-[7px] px-1.5 py-0.5 rounded"
-                    style={{ color: '#B967FF', border: '1px solid rgba(185,103,255,0.5)', background: 'rgba(185,103,255,0.1)' }}>
-                BETA
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] px-2 py-0.5 rounded"
+                    style={{ color: '#01CDFE', border: '1px solid rgba(1,205,254,0.5)', background: 'rgba(1,205,254,0.08)' }}>
+                beta
               </span>
             </div>
 
             {/* Desktop nav */}
             <nav className="hidden md:flex items-center gap-1.5">
-              {[
-                { id: 'analysis',  label: 'Analysis' },
-                { id: 'rankings',  label: 'Rankings' },
-              ].map(item => (
+              {[{ id: 'analysis', label: 'Analysis' }, { id: 'rankings', label: 'Rankings' }].map(item => (
                 <button key={item.id} onClick={() => switchView(item.id)}
-                  className="text-sm px-3 py-2 rounded-lg transition-colors cursor-pointer font-medium"
-                  style={view === item.id
-                    ? { color: '#FF71CE', background: 'rgba(255,113,206,0.1)', border: '1px solid rgba(255,113,206,0.4)' }
-                    : { color: 'rgba(232,213,255,0.5)', border: '1px solid rgba(185,103,255,0.2)' }}>
+                  className="text-xs font-bold uppercase tracking-widest px-3.5 py-2 rounded-lg transition-colors cursor-pointer"
+                  style={navItemStyle(view === item.id)}>
                   {item.label}
                 </button>
               ))}
               <button onClick={() => setShowWatchlist(true)}
-                className="text-sm px-3 py-2 rounded-lg transition-colors cursor-pointer"
-                style={{ color: 'rgba(232,213,255,0.5)', border: '1px solid rgba(185,103,255,0.2)' }}>
+                className="text-xs font-bold uppercase tracking-widest px-3.5 py-2 rounded-lg transition-colors cursor-pointer"
+                style={navItemStyle(false)}>
                 Watchlist
               </button>
             </nav>
 
-            {/* Mobile watchlist */}
             <button onClick={() => setShowWatchlist(true)}
-              className="md:hidden flex items-center justify-center w-10 h-10 transition-colors cursor-pointer"
-              style={{ color: 'rgba(232,213,255,0.5)' }}>
+              className="md:hidden flex items-center justify-center w-10 h-10 cursor-pointer"
+              style={{ color: 'rgba(232,213,255,0.55)' }}>
               <IconStar />
             </button>
           </div>
@@ -264,8 +326,10 @@ export default function App() {
 
               {error && !loading && (
                 <div className="max-w-xl mx-auto text-center p-5 rounded-2xl"
-                     style={{ background: 'rgba(255,53,94,0.1)', border: '1px solid rgba(255,53,94,0.3)', color: '#FF355E' }}>
-                  <p className="font-pixel text-xs mb-2">ANALYSIS FAILED</p>
+                     style={{ background: 'rgba(255,53,94,0.1)', border: '1px solid rgba(255,53,94,0.35)' }}>
+                  <p className="font-bold uppercase tracking-widest text-sm mb-2 glow-red" style={{ color: '#FF355E' }}>
+                    Analysis failed
+                  </p>
                   <p className="text-sm" style={{ color: 'rgba(255,53,94,0.8)' }}>{error}</p>
                 </div>
               )}
@@ -284,7 +348,7 @@ export default function App() {
                       <NewsReferences articles={result.articles} />
                     </div>
                   </div>
-                  <p className="text-center text-xs pb-4" style={{ color: 'rgba(185,103,255,0.3)' }}>
+                  <p className="text-center text-xs pb-4" style={{ color: 'rgba(185,103,255,0.35)' }}>
                     For research and educational purposes only. Not financial advice.
                   </p>
                 </div>
@@ -298,17 +362,23 @@ export default function App() {
 
       {/* ── Mobile bottom nav ── */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 backdrop-blur-md grid grid-cols-3"
-           style={{ background: 'rgba(13,0,21,0.95)', borderTop: '1px solid rgba(185,103,255,0.2)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-        <button onClick={() => switchView('analysis')} className={navBtnClass('analysis')}
-                style={{ color: view === 'analysis' ? '#FF71CE' : undefined }}>
-          <IconChart /><span className="text-[10px] font-medium tracking-wide">Analysis</span>
-        </button>
-        <button onClick={() => switchView('rankings')} className={navBtnClass('rankings')}
-                style={{ color: view === 'rankings' ? '#FF71CE' : undefined }}>
-          <IconBars /><span className="text-[10px] font-medium tracking-wide">Rankings</span>
-        </button>
-        <button onClick={() => setShowWatchlist(true)} className={navBtnClass('watchlist')}>
-          <IconStar /><span className="text-[10px] font-medium tracking-wide">Watchlist</span>
+           style={{ background: 'rgba(13,0,21,0.95)', borderTop: '1px solid rgba(185,103,255,0.22)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+        {[
+          { id: 'analysis', label: 'Analysis', Icon: IconChart },
+          { id: 'rankings', label: 'Rankings', Icon: IconBars  },
+        ].map(({ id, label, Icon }) => (
+          <button key={id} onClick={() => switchView(id)}
+            className="flex flex-col items-center justify-center gap-1 py-3 min-h-[52px] cursor-pointer transition-colors"
+            style={{ color: view === id ? '#FF71CE' : 'rgba(185,103,255,0.45)' }}>
+            <Icon />
+            <span className="text-[10px] font-semibold uppercase tracking-wider">{label}</span>
+          </button>
+        ))}
+        <button onClick={() => setShowWatchlist(true)}
+          className="flex flex-col items-center justify-center gap-1 py-3 min-h-[52px] cursor-pointer transition-colors"
+          style={{ color: 'rgba(185,103,255,0.45)' }}>
+          <IconStar />
+          <span className="text-[10px] font-semibold uppercase tracking-wider">Watchlist</span>
         </button>
       </nav>
 
