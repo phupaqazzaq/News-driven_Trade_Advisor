@@ -17,6 +17,14 @@ cd ~/Desktop/idwbp
 python3 -m uvicorn backend.main:app --port 8000 --reload
 ```
 
+### Troubleshooting: every ticker returns "possibly delisted" / 404 / 500
+A long-running backend eventually exhausts macOS's thread budget — the tell is
+`curl: (6) getaddrinfo() thread failed to start` in the logs. DNS silently breaks, so
+yfinance reports every symbol (even SPY/AAPL/^VIX) as "possibly delisted", while
+cached/DB endpoints (`/news/market`, `/rankings`) keep returning 200 and make the
+server look half-alive. Fix: restart the backend —
+`lsof -ti :8000 | xargs kill -9` then start uvicorn again. (Hit 2026-07-03.)
+
 ## Python environment
 - Uses the system `python3` at `/opt/anaconda3/bin/python3` (Python 3.12)
 - Do NOT use `python` or `pip` — always use `python3` and `pip install` via the anaconda python
