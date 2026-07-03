@@ -225,6 +225,8 @@ Full multi-device redesign targeting iPhone 15 Plus (430px), iPad Pro 11" (834px
 ## Theme experiments — design system explorations
 Several full-app visual restyles were built using the `ui-ux-pro-max` skill, each on its own branch (all 16 frontend files rewritten per theme). `main` currently ships the **Biomimetic / Organic 2.0** theme.
 
+### Opus 4.8 variants (originals)
+
 | Theme | State | Branch | Tag | Notes |
 |---|---|---|---|---|
 | **Biomimetic / Organic 2.0** | ✅ **LIVE on main + Railway** | `biomimetic-organic` | — | Deep forest-abyss `#07110D`; bioluminescent palette (chlorophyll-green=BUY, cyan=WAIT, cellular-pink=SELL); morphing/drifting blob background + breathing verdict badge (signature); Lora serif + Raleway; `rounded-3xl` organic corners. Built with Opus 4.8. |
@@ -232,6 +234,16 @@ Several full-app visual restyles were built using the `ui-ux-pro-max` skill, eac
 | OLED dark fintech | rollback point | — | `weeb-theme` | The pre-experiment baseline style (was tagged `beta-0.2`, renamed to `weeb-theme`). `git checkout weeb-theme` to recover. Commit `c500e64`. |
 | Vaporwave | preserved | `vaporwave-design` | `vaporwave-1.0` | Pink/cyan/mint, perspective grid, VHS scanlines, Press Start 2P + VT323. |
 | Swiss Modernism 2.0 | preserved | `swiss-modern` | — | Gold `#F59E0B` accent on `#0F172A`, strict 1px grid lines, uppercase tracking-widest, no glows. |
+
+### Fable 5 variants (reimagined from Opus originals)
+Each `fable_*` branch starts from the corresponding Opus branch and reimagines that aesthetic — same features, same component boundaries, Fable free to improve execution. Prompt file: `fabel_redisign.md`.
+
+| Theme | State | Branch | Based on |
+|---|---|---|---|
+| Biomimetic / Organic 2.0 | planned | `fable_biomimetic` | `biomimetic-organic` |
+| Pixel Art / retro 8-bit | planned | `fable_pixel_retro` | `pixel-retro` |
+| Vaporwave | planned | `fable_vaporwave` | `vaporwave-design` |
+| Swiss Modernism 2.0 | planned | `fable_swiss` | `swiss-modern` |
 
 **To switch the live theme:** `git checkout main`, merge the desired theme branch (or reset main to the tag/commit), `git push origin main --force`, then `railway up --detach --service trade-advisor`. Always verify the rollback tag still points where you expect before force-pushing.
 
