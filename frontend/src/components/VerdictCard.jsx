@@ -67,13 +67,13 @@ export default function VerdictCard({ result, onWatchlistChange, rankInfo }) {
           <MarketBadge market={result.market} />
           {rankInfo && <RankBadge rank={rankInfo.rank} rankChange={rankInfo.rank_change} />}
           {noAnalyst && (
-            <span className="font-pixel text-[7px] px-2 py-1"
+            <span className="font-head text-[10px] px-2 py-0.5"
                   style={{ border: '2px solid var(--px-border)', color: 'var(--px-muted)' }}>
               {noAnalystLabel}
             </span>
           )}
           {result.cached && (
-            <span className="font-pixel text-[7px] px-2 py-1"
+            <span className="font-head text-[10px] px-2 py-0.5"
                   style={{ color: 'var(--px-dim)', border: '2px solid var(--px-border)' }}>CACHED</span>
           )}
         </div>
@@ -89,15 +89,15 @@ export default function VerdictCard({ result, onWatchlistChange, rankInfo }) {
 
       {/* Name + price */}
       <div className="flex items-baseline gap-2 flex-wrap mb-5">
-        <p className="text-base leading-snug" style={{ color: 'var(--px-muted)' }}>
+        <p className="text-sm leading-snug" style={{ color: 'var(--px-muted)' }}>
           {result.name}{result.sector ? ` · ${result.sector}` : ''}
         </p>
-        {price && <span className="font-mono text-lg ml-auto shrink-0" style={{ color: 'var(--px-text)' }}>{price}</span>}
+        {price && <span className="font-mono font-semibold text-base ml-auto shrink-0" style={{ color: 'var(--px-text)' }}>{price}</span>}
       </div>
 
       {/* Verdict + confidence */}
       <div className="flex items-center gap-4 md:gap-6 mb-6 flex-wrap">
-        <div className="inline-flex items-center gap-2.5 px-4 py-3 font-pixel text-sm md:text-base pixel-box"
+        <div className="inline-flex items-center gap-3 px-5 py-3.5 font-pixel text-base md:text-xl pixel-box"
              style={{ background: 'var(--px-bg)', borderColor: style.accent, color: style.accent }}>
           <span>{style.icon}</span>
           <span>{result.verdict}</span>
@@ -106,7 +106,7 @@ export default function VerdictCard({ result, onWatchlistChange, rankInfo }) {
           <span className="font-pixel text-xl md:text-2xl leading-none" style={{ color: 'var(--px-text)' }}>
             {result.confidence_pct}%
           </span>
-          <span className="font-pixel text-[7px] uppercase tracking-widest mt-1.5" style={{ color: 'var(--px-dim)' }}>confidence</span>
+          <span className="font-head text-[11px] uppercase tracking-wider mt-1.5" style={{ color: 'var(--px-dim)' }}>confidence</span>
         </div>
       </div>
 
@@ -119,8 +119,8 @@ export default function VerdictCard({ result, onWatchlistChange, rankInfo }) {
 
       {/* Suggested */}
       <div className="mt-5 pt-4" style={{ borderTop: '2px solid var(--px-border)' }}>
-        <p className="text-base leading-relaxed" style={{ color: 'var(--px-text)' }}>
-          <span className="font-pixel text-[8px] uppercase tracking-wide mr-2" style={{ color: 'var(--px-dim)' }}>Suggested</span>
+        <p className="text-sm leading-relaxed" style={{ color: 'var(--px-text)' }}>
+          <span className="font-head text-[11px] uppercase tracking-wide mr-2" style={{ color: 'var(--px-dim)' }}>Suggested</span>
           {result.suggested_action}
         </p>
       </div>

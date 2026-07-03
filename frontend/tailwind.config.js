@@ -4,8 +4,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans:  ['VT323', 'ui-monospace', 'monospace'],
-        mono:  ['VT323', 'ui-monospace', 'monospace'],
+        sans:  ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+        mono:  ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+        head:  ['Silkscreen', 'monospace'],
         pixel: ['"Press Start 2P"', 'monospace'],
       },
       colors: {

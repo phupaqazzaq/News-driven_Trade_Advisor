@@ -13,8 +13,8 @@ function GrowthRow({ label, value }) {
   const arrow = pct >= 0 ? '▲' : '▼'
   return (
     <div className="flex justify-between items-center py-2" style={{ borderBottom: '2px solid rgba(86,108,134,0.3)' }}>
-      <span className="text-base" style={{ color: 'var(--px-muted)' }}>{label}</span>
-      <span className="font-mono text-base" style={{ color }}>{arrow} {pct > 0 ? '+' : ''}{pct}%</span>
+      <span className="text-sm" style={{ color: 'var(--px-muted)' }}>{label}</span>
+      <span className="font-mono text-sm font-medium" style={{ color }}>{arrow} {pct > 0 ? '+' : ''}{pct}%</span>
     </div>
   )
 }
@@ -23,8 +23,8 @@ function StatRow({ label, value }) {
   if (value == null) return null
   return (
     <div className="flex justify-between items-center py-2" style={{ borderBottom: '2px solid rgba(86,108,134,0.3)' }}>
-      <span className="text-base" style={{ color: 'var(--px-muted)' }}>{label}</span>
-      <span className="font-mono text-base" style={{ color: 'var(--px-text)' }}>{value}</span>
+      <span className="text-sm" style={{ color: 'var(--px-muted)' }}>{label}</span>
+      <span className="font-mono text-sm" style={{ color: 'var(--px-text)' }}>{value}</span>
     </div>
   )
 }
@@ -52,20 +52,20 @@ export default function AnalystPanel({ analyst, currency, quoteType }) {
   return (
     <div className="pixel-box p-4 md:p-5 space-y-4" style={{ background: 'var(--px-surface)' }}>
       <div>
-        <p className="font-pixel text-[8px] uppercase tracking-widest mb-2" style={{ color: 'var(--px-dim)' }}>Analyst Consensus</p>
+        <p className="font-head text-[11px] uppercase tracking-wider mb-2" style={{ color: 'var(--px-dim)' }}>Analyst Consensus</p>
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex gap-1">
             {Array.from({ length: 5 }, (_, i) => (
               <span key={i} className="w-3 h-3" style={{ background: i < c.dots ? c.color : 'var(--px-border)' }} />
             ))}
           </div>
-          <span className="font-pixel text-[9px]" style={{ color: c.color }}>{c.label}</span>
+          <span className="font-head text-sm" style={{ color: c.color }}>{c.label}</span>
           {analyst.recommendation_mean > 0 && (
-            <span className="font-mono text-base" style={{ color: 'var(--px-dim)' }}>
+            <span className="font-mono text-xs" style={{ color: 'var(--px-dim)' }}>
               ({analyst.recommendation_mean.toFixed(1)}/5.0)
             </span>
           )}
-          <span className="text-base ml-auto" style={{ color: 'var(--px-dim)' }}>
+          <span className="text-xs ml-auto" style={{ color: 'var(--px-dim)' }}>
             {analyst.analyst_count} analyst{analyst.analyst_count !== 1 ? 's' : ''}
           </span>
         </div>
@@ -73,11 +73,11 @@ export default function AnalystPanel({ analyst, currency, quoteType }) {
 
       {hasTargets && (
         <div>
-          <p className="font-pixel text-[8px] uppercase tracking-widest mb-2" style={{ color: 'var(--px-dim)' }}>12-Month Target</p>
+          <p className="font-head text-[11px] uppercase tracking-wider mb-2" style={{ color: 'var(--px-dim)' }}>12-Month Target</p>
           <div className="flex items-baseline gap-3 mb-3">
-            <span className="font-mono text-xl" style={{ color: 'var(--px-text)' }}>{fmt(analyst.target_mean)}</span>
+            <span className="font-mono text-lg font-semibold" style={{ color: 'var(--px-text)' }}>{fmt(analyst.target_mean)}</span>
             {analyst.upside_pct != null && (
-              <span className="font-mono text-base" style={{ color: analyst.upside_pct >= 0 ? '#A7F070' : '#B13E53' }}>
+              <span className="font-mono text-sm font-medium" style={{ color: analyst.upside_pct >= 0 ? '#A7F070' : '#B13E53' }}>
                 {analyst.upside_pct >= 0 ? '▲' : '▼'} {analyst.upside_pct >= 0 ? '+' : ''}{analyst.upside_pct}%
               </span>
             )}
@@ -85,9 +85,9 @@ export default function AnalystPanel({ analyst, currency, quoteType }) {
 
           {hasRange && (
             <div>
-              <div className="flex justify-between text-base mb-1" style={{ color: 'var(--px-dim)' }}>
+              <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--px-dim)' }}>
                 <span>{fmt(analyst.target_low)}</span>
-                <span>RANGE</span>
+                <span className="font-head text-[10px]">RANGE</span>
                 <span>{fmt(analyst.target_high)}</span>
               </div>
               <div className="relative h-3 flex gap-px" style={{ background: 'rgba(86,108,134,0.3)' }}>
@@ -101,7 +101,7 @@ export default function AnalystPanel({ analyst, currency, quoteType }) {
                 )}
               </div>
               {analyst.target_median && (
-                <p className="text-base mt-1" style={{ color: 'var(--px-dim)' }}>Median: {fmt(analyst.target_median)}</p>
+                <p className="text-xs mt-1" style={{ color: 'var(--px-dim)' }}>Median: {fmt(analyst.target_median)}</p>
               )}
             </div>
           )}
@@ -110,7 +110,7 @@ export default function AnalystPanel({ analyst, currency, quoteType }) {
 
       {(hasGrowth || hasMultiples) && (
         <div>
-          <p className="font-pixel text-[8px] uppercase tracking-widest mb-1" style={{ color: 'var(--px-dim)' }}>Growth Estimates</p>
+          <p className="font-head text-[11px] uppercase tracking-wider mb-1" style={{ color: 'var(--px-dim)' }}>Growth Estimates</p>
           <GrowthRow label="EPS Growth (TTM)"     value={analyst.eps_growth} />
           <GrowthRow label="Revenue Growth (TTM)" value={analyst.revenue_growth} />
           <StatRow   label="Forward P/E"  value={analyst.forward_pe  != null ? `${analyst.forward_pe.toFixed(1)}x` : null} />

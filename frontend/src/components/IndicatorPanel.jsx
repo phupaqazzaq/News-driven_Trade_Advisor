@@ -22,8 +22,8 @@ export default function IndicatorPanel({ votes }) {
   return (
     <div className="pixel-box p-4 md:p-5" style={{ background: 'var(--px-surface)' }}>
       <div className="flex items-center justify-between mb-3">
-        <h3 className="font-pixel text-[9px]" style={{ color: 'var(--px-text)' }}>INDICATORS</h3>
-        <div className="flex gap-3 text-sm font-mono">
+        <h3 className="font-head text-sm" style={{ color: 'var(--px-text)' }}>INDICATORS</h3>
+        <div className="flex gap-3 text-xs font-mono font-medium">
           <span style={{ color: '#A7F070' }}>{bullish} BULL</span>
           <span style={{ color: '#FFCD75' }}>{neutral} NEUT</span>
           <span style={{ color: '#B13E53' }}>{bearish} BEAR</span>
@@ -45,12 +45,12 @@ export default function IndicatorPanel({ votes }) {
             <div key={v.name} className="flex items-center gap-3 py-2.5"
                  style={{ borderBottom: '2px solid rgba(86,108,134,0.3)' }}>
               <div className="w-3 h-3 shrink-0" style={{ background: s.dot }} />
-              <span className="font-mono text-base w-14 shrink-0" style={{ color: 'var(--px-dim)' }}>{v.name}</span>
-              <span className="text-base flex-1 leading-tight" style={{ color: 'var(--px-text)' }}>{v.label}</span>
+              <span className="font-mono text-xs font-medium w-14 shrink-0" style={{ color: 'var(--px-dim)' }}>{v.name}</span>
+              <span className="text-sm flex-1 leading-tight" style={{ color: 'var(--px-text)' }}>{v.label}</span>
               {v.value != null && (
-                <span className="font-mono text-base tabular-nums" style={{ color: 'var(--px-dim)' }}>{fmt(v.value)}</span>
+                <span className="font-mono text-xs tabular-nums" style={{ color: 'var(--px-dim)' }}>{fmt(v.value)}</span>
               )}
-              <span className="font-pixel text-[8px] w-12 text-right" style={{ color: s.text }}>{s.label}</span>
+              <span className="font-head text-[11px] w-12 text-right" style={{ color: s.text }}>{s.label}</span>
             </div>
           )
         })}

@@ -38,26 +38,26 @@ function NewsCard({ article }) {
        onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--px-cyan)'}
        onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--px-border)'}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-base truncate" style={{ color: 'var(--px-muted)' }}>{article.source}</span>
+        <span className="text-xs truncate" style={{ color: 'var(--px-muted)' }}>{article.source}</span>
         <div className="flex items-center gap-1.5 shrink-0">
           {impact !== 'LOW' && (
-            <span className="font-pixel text-[6px] px-1.5 py-1" style={{ color: imp.color, border: `2px solid ${imp.color}` }}>
+            <span className="font-head text-[10px] px-1.5 py-0.5" style={{ color: imp.color, border: `2px solid ${imp.color}` }}>
               {impact}
             </span>
           )}
-          <span className="text-sm" style={{ color: 'var(--px-dim)' }}>{timeAgo(article.hours_ago)}</span>
+          <span className="text-xs" style={{ color: 'var(--px-dim)' }}>{timeAgo(article.hours_ago)}</span>
         </div>
       </div>
 
-      <p className="text-base leading-snug line-clamp-3 flex-1" style={{ color: 'var(--px-text)' }}>
+      <p className="text-sm leading-snug line-clamp-3 flex-1" style={{ color: 'var(--px-text)' }}>
         {article.headline}
       </p>
 
       <div className="flex items-center gap-2 mt-auto">
         <span className="w-2.5 h-2.5 shrink-0" style={{ background: s.dot }} />
-        <span className="font-pixel text-[7px]" style={{ color: s.text }}>{s.label}</span>
+        <span className="font-head text-[10px]" style={{ color: s.text }}>{s.label}</span>
         {article.confidence != null && (
-          <span className="text-sm ml-auto font-mono" style={{ color: 'var(--px-dim)' }}>
+          <span className="text-xs ml-auto font-mono" style={{ color: 'var(--px-dim)' }}>
             {Math.round(article.confidence * 100)}%
           </span>
         )}
@@ -99,17 +99,17 @@ export default function MarketNewsFeed() {
   return (
     <div className="mt-4 animate-fade-in">
       <div className="mb-5 px-5 py-5 pixel-box" style={{ background: 'var(--px-surface)' }}>
-        <h2 className="font-pixel text-base md:text-lg mb-2" style={{ color: 'var(--px-green)' }}>{greeting()}</h2>
-        <p className="text-base" style={{ color: 'var(--px-muted)' }}>
+        <h2 className="font-pixel text-base md:text-lg mb-3" style={{ color: 'var(--px-green)' }}>{greeting()}</h2>
+        <p className="text-sm" style={{ color: 'var(--px-muted)' }}>
           What's moving markets — geopolitics, economics, and macro trends.
         </p>
 
         {!loading && total > 0 && (
           <div className="flex items-center gap-3 mt-4 flex-wrap">
-            <span className="font-pixel text-[7px] uppercase tracking-widest" style={{ color: 'var(--px-dim)' }}>Mood</span>
-            <span className="font-mono text-base" style={{ color: '#A7F070' }}>{bullish} BULL</span>
-            <span className="font-mono text-base" style={{ color: '#FFCD75' }}>{neutral} NEUT</span>
-            <span className="font-mono text-base" style={{ color: '#B13E53' }}>{bearish} BEAR</span>
+            <span className="font-head text-[11px] uppercase tracking-wider" style={{ color: 'var(--px-dim)' }}>Mood</span>
+            <span className="font-mono text-sm font-medium" style={{ color: '#A7F070' }}>{bullish} BULL</span>
+            <span className="font-mono text-sm font-medium" style={{ color: '#FFCD75' }}>{neutral} NEUT</span>
+            <span className="font-mono text-sm font-medium" style={{ color: '#B13E53' }}>{bearish} BEAR</span>
             <div className="flex-1 h-3 flex gap-px min-w-[80px]" style={{ background: 'rgba(86,108,134,0.3)' }}>
               {Array.from({ length: total }, (_, i) => {
                 const color = i < bullish ? '#A7F070' : i < bullish + neutral ? '#FFCD75' : '#B13E53'
@@ -128,12 +128,12 @@ export default function MarketNewsFeed() {
       </div>
 
       {!loading && total === 0 && (
-        <p className="text-center py-12 font-pixel text-[10px]" style={{ color: 'var(--px-dim)' }}>
+        <p className="text-center py-12 font-head text-sm" style={{ color: 'var(--px-dim)' }}>
           NO SIGNAL — CHECK CONNECTION
         </p>
       )}
 
-      <p className="text-center text-base mt-6 pb-2" style={{ color: 'var(--px-dim)' }}>
+      <p className="text-center text-sm mt-6 pb-2" style={{ color: 'var(--px-dim)' }}>
         Enter a ticker above for a full BUY / WAIT / SELL analysis
       </p>
     </div>

@@ -18,39 +18,22 @@
   --px-cyan:    #73EFF7;
 }
 
-* { image-rendering: pixelated; }
+/* Pixelate art assets only — never text */
+img, svg, canvas { image-rendering: pixelated; }
 
 body {
   margin: 0;
   background-color: var(--px-bg);
-  font-family: 'VT323', ui-monospace, monospace;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
   color: var(--px-text);
-  -webkit-font-smoothing: none;
-  -moz-osx-font-smoothing: grayscale;
-  font-smooth: never;
-  font-size: 18px;            /* VT323 runs small; bump base size */
 }
 
-h1, h2, h3, .font-pixel { font-family: 'Press Start 2P', monospace; }
-
-/* CRT scanline overlay — light, static */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 9000;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(0,0,0,0.10) 0px,
-    rgba(0,0,0,0.10) 1px,
-    transparent 1px,
-    transparent 3px
-  );
-}
-@media (prefers-reduced-motion: reduce) {
-  body::after { display: none; }
-}
+/* Font tiers:
+   .font-pixel (Press Start 2P) — brand, verdict, hero headings; 12px minimum
+   .font-head  (Silkscreen)     — labels, buttons, chips; readable at 10-14px
+   body        (IBM Plex Mono)  — all reading text and data */
+h1, h2, .font-pixel { font-family: 'Press Start 2P', monospace; }
+h3, .font-head      { font-family: 'Silkscreen', monospace; }
 
 /* ── Pixel box: hard offset shadow, zero radius, the signature ── */
 .pixel-box {
@@ -70,7 +53,7 @@ body::after {
   border: 2px solid var(--px-border) !important;
   border-radius: 0 !important;
   color: var(--px-text) !important;
-  font-family: 'VT323', monospace !important;
+  font-family: 'IBM Plex Mono', monospace !important;
 }
 
 /* Square chunky scrollbar */
@@ -126,3 +109,10 @@ body::after {
 .animate-slide-in-right { animation: slideInRight 0.2s steps(5) both; }
 .animate-view-right     { animation: viewSlideFromRight 0.25s steps(5) both; }
 .animate-view-left      { animation: viewSlideFromLeft  0.25s steps(5) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in, .animate-fade, .animate-slide-in-right,
+  .animate-view-right, .animate-view-left, .cursor-blink::after {
+    animation: none !important;
+  }
+}

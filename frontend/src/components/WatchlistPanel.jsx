@@ -48,13 +48,13 @@ export default function WatchlistPanel({ onClose, onSelect }) {
         </div>
 
         <div className="flex-1 overflow-y-auto p-3">
-          {loading && <p className="text-center font-pixel text-[9px] mt-8 cursor-blink" style={{ color: 'var(--px-dim)' }}>LOADING</p>}
+          {loading && <p className="text-center font-head text-sm mt-8 cursor-blink" style={{ color: 'var(--px-dim)' }}>LOADING</p>}
 
           {!loading && !items.length && (
             <div className="text-center mt-12 px-6">
               <p className="text-4xl mb-3" style={{ color: 'var(--px-border)' }}>☆</p>
-              <p className="font-pixel text-[9px] leading-relaxed" style={{ color: 'var(--px-muted)' }}>NO TICKERS WATCHED</p>
-              <p className="text-base mt-2" style={{ color: 'var(--px-dim)' }}>Tap ☆ on any analysis.</p>
+              <p className="font-head text-sm leading-relaxed" style={{ color: 'var(--px-muted)' }}>NO TICKERS WATCHED</p>
+              <p className="text-sm mt-2" style={{ color: 'var(--px-dim)' }}>Tap ☆ on any analysis.</p>
             </div>
           )}
 
@@ -65,18 +65,18 @@ export default function WatchlistPanel({ onClose, onSelect }) {
               onMouseEnter={e => { e.currentTarget.style.background = 'var(--px-surface)'; e.currentTarget.style.borderColor = 'var(--px-border)' }}
               onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'transparent' }}>
               <div className="min-w-0 flex-1 mr-2">
-                <span className="font-pixel text-[10px] truncate block" style={{ color: 'var(--px-text)' }}>{item.ticker}</span>
+                <span className="font-mono font-bold text-base truncate block" style={{ color: 'var(--px-text)' }}>{item.ticker}</span>
                 {item.latest_signal ? (
-                  <div className="flex items-center gap-2 mt-1.5">
-                    <span className="font-pixel text-[7px] truncate" style={{ color: VERDICT_COLOR[item.latest_signal.verdict] ?? 'var(--px-muted)' }}>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="font-head text-[10px] truncate" style={{ color: VERDICT_COLOR[item.latest_signal.verdict] ?? 'var(--px-muted)' }}>
                       {item.latest_signal.verdict}
                     </span>
-                    <span className="font-mono text-base shrink-0" style={{ color: 'var(--px-dim)' }}>
+                    <span className="font-mono text-xs shrink-0" style={{ color: 'var(--px-dim)' }}>
                       {Math.round(item.latest_signal.composite_score * 100)}%
                     </span>
                   </div>
                 ) : (
-                  <p className="text-base mt-1" style={{ color: 'var(--px-dim)' }}>No signal yet</p>
+                  <p className="text-sm mt-1" style={{ color: 'var(--px-dim)' }}>No signal yet</p>
                 )}
               </div>
 
@@ -95,7 +95,7 @@ export default function WatchlistPanel({ onClose, onSelect }) {
         </div>
 
         <div className="px-4 py-3" style={{ borderTop: '2px solid var(--px-border)', paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}>
-          <p className="text-center font-pixel text-[7px]" style={{ color: 'var(--px-dim)' }}>AUTO-REFRESH HOURLY</p>
+          <p className="text-center font-head text-[10px]" style={{ color: 'var(--px-dim)' }}>AUTO-REFRESH HOURLY</p>
         </div>
       </div>
     </>

@@ -27,7 +27,7 @@ export default function TickerSearch({ onAnalyze, loading }) {
           onKeyDown={e => e.key === 'Enter' && submit()}
           placeholder={tab === 'TH' ? '> SET TICKER…' : '> TICKER SYMBOL…'}
           disabled={loading}
-          className="flex-1 min-w-0 pixel-inset px-4 py-3.5 text-lg font-mono outline-none disabled:opacity-50"
+          className="flex-1 min-w-0 pixel-inset px-4 py-3.5 text-base font-mono font-medium outline-none disabled:opacity-50"
           style={{ background: 'var(--px-bg)', color: 'var(--px-green)', caretColor: 'var(--px-green)' }}
           onFocus={e => e.target.style.borderColor = 'var(--px-green)'}
           onBlur={e  => e.target.style.borderColor = 'var(--px-border)'}
@@ -35,7 +35,7 @@ export default function TickerSearch({ onAnalyze, loading }) {
         <button
           onClick={submit}
           disabled={loading || !value.trim()}
-          className="shrink-0 min-w-[96px] min-h-[52px] px-5 font-pixel text-[10px] transition-none cursor-pointer disabled:opacity-40 pixel-box"
+          className="shrink-0 min-w-[96px] min-h-[52px] px-5 font-head text-sm transition-none cursor-pointer disabled:opacity-40 pixel-box"
           style={{
             background: loading || !value.trim() ? 'var(--px-surface)' : 'var(--px-blue)',
             color: loading || !value.trim() ? 'var(--px-dim)' : 'var(--px-bg)',
@@ -48,17 +48,17 @@ export default function TickerSearch({ onAnalyze, loading }) {
       <div className="flex items-center gap-1.5 mt-3 overflow-x-auto pb-1 scrollbar-none">
         {['US', 'TH'].map(t => (
           <button key={t} onClick={() => setTab(t)}
-            className="shrink-0 font-pixel text-[8px] px-3 py-2 transition-none cursor-pointer"
+            className="shrink-0 font-head text-[11px] px-3 py-1.5 transition-none cursor-pointer"
             style={tab === t
               ? { background: 'var(--px-blue)', color: 'var(--px-bg)', border: '2px solid var(--px-cyan)' }
               : { background: 'var(--px-surface)', color: 'var(--px-muted)', border: '2px solid var(--px-border)' }}>
             {t === 'TH' ? '🇹🇭 SET' : '🇺🇸 US'}
           </button>
         ))}
-        <span className="shrink-0 font-pixel text-[8px] ml-1" style={{ color: 'var(--px-dim)' }}>TRY:</span>
+        <span className="shrink-0 font-head text-[11px] ml-1" style={{ color: 'var(--px-dim)' }}>TRY:</span>
         {picks.map(s => (
           <button key={s} onClick={() => { setValue(s); onAnalyze(s) }} disabled={loading}
-            className="shrink-0 text-base font-mono px-2.5 py-0.5 transition-none disabled:opacity-40 cursor-pointer"
+            className="shrink-0 text-sm font-mono px-2.5 py-1 transition-none disabled:opacity-40 cursor-pointer"
             style={{ background: 'var(--px-surface)', border: '2px solid var(--px-border)', color: 'var(--px-muted)' }}
             onMouseEnter={e => { e.target.style.color = 'var(--px-cyan)'; e.target.style.borderColor = 'var(--px-cyan)' }}
             onMouseLeave={e => { e.target.style.color = 'var(--px-muted)'; e.target.style.borderColor = 'var(--px-border)' }}>

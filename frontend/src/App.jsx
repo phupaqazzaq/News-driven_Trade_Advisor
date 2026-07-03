@@ -24,7 +24,8 @@ const LOADING_STEPS = [
 const TICKER_TAPE = 'AAPL +1.2%  NVDA +3.4%  BTC +2.1%  SPY +0.8%  TSLA -0.6%  AMZN +1.9%  GOOGL +0.5%  META +2.3%  QQQ +1.1%  ETH +4.2%  '
 const MONEY_PARTICLES = ['$', '$', '💵', '$', '₿', '$']
 
-// ── Pixel background: tiled grid + blinking arcade stars ──
+// ── Pixel background: tiled grid + blinking arcade stars + CRT scanlines.
+//    Scanlines live back here at z -10 so they never dim foreground text. ──
 function PixelBackground() {
   const stars = [
     { top: '12%', left: '18%', c: '#73EFF7', d: 0 },   { top: '24%', left: '78%', c: '#FFCD75', d: 0.4 },
@@ -37,6 +38,9 @@ function PixelBackground() {
       <div className="absolute inset-0" style={{
         backgroundImage: 'linear-gradient(rgba(86,108,134,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(86,108,134,0.08) 1px, transparent 1px)',
         backgroundSize: '32px 32px',
+      }} />
+      <div className="absolute inset-0" style={{
+        background: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.14) 0px, rgba(0,0,0,0.14) 1px, transparent 1px, transparent 4px)',
       }} />
       {stars.map((s, i) => (
         <span key={i} className="absolute" style={{
@@ -53,7 +57,7 @@ function MoneyLoader({ step }) {
     <div className="flex flex-col items-center justify-center py-20 gap-6 select-none">
       <div className="relative flex items-end justify-center w-36 h-32">
         {MONEY_PARTICLES.map((p, i) => (
-          <span key={i} className="absolute font-mono font-bold text-base pointer-events-none"
+          <span key={i} className="absolute font-mono font-bold text-sm pointer-events-none"
             style={{
               color: ['#A7F070','#41A6F6','#B13E53','#A7F070','#FFCD75','#73EFF7'][i],
               bottom: '28px', left: `${8 + i * 15}%`,
@@ -62,7 +66,7 @@ function MoneyLoader({ step }) {
             }}>{p}</span>
         ))}
         <div style={{ perspective: '280px' }}>
-          <div className="w-20 h-20 flex items-center justify-center text-3xl font-black text-px-bg pixel-box"
+          <div className="w-20 h-20 flex items-center justify-center text-3xl font-black pixel-box"
                style={{
                  background: '#FFCD75', color: '#1A1C2C',
                  animation: 'coinSpin 1.1s steps(8) infinite',
@@ -83,14 +87,14 @@ function MoneyLoader({ step }) {
       </div>
 
       <div className="w-full max-w-sm overflow-hidden pixel-box py-1.5" style={{ background: 'var(--px-surface)' }}>
-        <div className="flex whitespace-nowrap text-base font-mono"
+        <div className="flex whitespace-nowrap text-sm font-mono"
              style={{ animation: 'tickerScroll 10s linear infinite', color: 'var(--px-green)' }}>
           <span className="px-2">{TICKER_TAPE}</span>
           <span className="px-2">{TICKER_TAPE}</span>
         </div>
       </div>
 
-      <p key={step} className="font-pixel text-[10px] leading-relaxed animate-fade cursor-blink"
+      <p key={step} className="font-head text-sm animate-fade cursor-blink"
          style={{ color: 'var(--px-cyan)' }}>
         {LOADING_STEPS[step]}
       </p>
@@ -187,7 +191,7 @@ export default function App() {
               <span className="font-pixel text-xs md:text-sm" style={{ color: 'var(--px-text)' }}>
                 TRADE ADVISOR
               </span>
-              <span className="font-pixel text-[8px] px-1.5 py-1"
+              <span className="font-head text-[11px] px-1.5 py-0.5"
                     style={{ color: 'var(--px-yellow)', border: '2px solid var(--px-yellow)' }}>
                 BETA
               </span>
@@ -197,13 +201,13 @@ export default function App() {
             <nav className="hidden md:flex items-center gap-2">
               {[{ id: 'analysis', label: 'ANALYSIS' }, { id: 'rankings', label: 'RANKINGS' }].map(item => (
                 <button key={item.id} onClick={() => switchView(item.id)}
-                  className="font-pixel text-[9px] px-3 py-2.5 transition-none cursor-pointer"
+                  className="font-head text-xs px-3 py-2 transition-none cursor-pointer"
                   style={navItemStyle(view === item.id)}>
                   {item.label}
                 </button>
               ))}
               <button onClick={() => setShowWatchlist(true)}
-                className="font-pixel text-[9px] px-3 py-2.5 transition-none cursor-pointer"
+                className="font-head text-xs px-3 py-2 transition-none cursor-pointer"
                 style={navItemStyle(false)}>
                 WATCHLIST
               </button>
@@ -234,9 +238,9 @@ export default function App() {
 
               {error && !loading && (
                 <div className="max-w-xl mx-auto text-center p-5 pixel-box"
-                     style={{ background: 'var(--px-surface)', borderColor: 'var(--px-red)', color: 'var(--px-red)' }}>
-                  <p className="font-pixel text-xs mb-2">ANALYSIS FAILED</p>
-                  <p className="text-base" style={{ color: 'var(--px-muted)' }}>{error}</p>
+                     style={{ background: 'var(--px-surface)', borderColor: 'var(--px-red)' }}>
+                  <p className="font-pixel text-sm mb-3" style={{ color: 'var(--px-red)' }}>ANALYSIS FAILED</p>
+                  <p className="text-sm" style={{ color: 'var(--px-muted)' }}>{error}</p>
                 </div>
               )}
 
@@ -254,7 +258,7 @@ export default function App() {
                       <NewsReferences articles={result.articles} />
                     </div>
                   </div>
-                  <p className="text-center text-sm pb-4" style={{ color: 'var(--px-dim)' }}>
+                  <p className="text-center text-xs pb-4" style={{ color: 'var(--px-dim)' }}>
                     For research and educational purposes only. Not financial advice.
                   </p>
                 </div>
@@ -274,17 +278,17 @@ export default function App() {
           { id: 'rankings', label: 'RANKINGS', Icon: IconBars  },
         ].map(({ id, label, Icon }) => (
           <button key={id} onClick={() => switchView(id)}
-            className="flex flex-col items-center justify-center gap-1.5 py-3 min-h-[56px] cursor-pointer"
+            className="flex flex-col items-center justify-center gap-1 py-3 min-h-[56px] cursor-pointer"
             style={{ color: view === id ? 'var(--px-blue)' : 'var(--px-dim)' }}>
             <Icon />
-            <span className="font-pixel text-[7px] tracking-wide">{label}</span>
+            <span className="font-head text-[10px] tracking-wide">{label}</span>
           </button>
         ))}
         <button onClick={() => setShowWatchlist(true)}
-          className="flex flex-col items-center justify-center gap-1.5 py-3 min-h-[56px] cursor-pointer"
+          className="flex flex-col items-center justify-center gap-1 py-3 min-h-[56px] cursor-pointer"
           style={{ color: 'var(--px-dim)' }}>
           <IconStar />
-          <span className="font-pixel text-[7px] tracking-wide">WATCH</span>
+          <span className="font-head text-[10px] tracking-wide">WATCH</span>
         </button>
       </nav>
 
