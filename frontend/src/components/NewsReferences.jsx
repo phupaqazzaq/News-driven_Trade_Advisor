@@ -35,7 +35,7 @@ export default function NewsReferences({ articles }) {
   if (!articles?.length) return null
 
   const filtered = filter === 'all' ? articles : articles.filter(a => a.sentiment === filter)
-  const shown    = expanded ? filtered : filtered.slice(0, 8)
+  const shown    = expanded ? filtered : filtered.slice(0, 12)
 
   const counts = {
     all:     articles.length,
@@ -67,12 +67,12 @@ export default function NewsReferences({ articles }) {
         })}
       </div>
 
-      <div className="space-y-0.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
         {shown.map((a, i) => {
           const sp = SENT_PILL[a.sentiment] ?? SENT_PILL.neutral
           return (
-            <div key={i} className="flex items-start gap-2 py-2 px-1"
-                 style={{ borderBottom: '1px solid rgba(185,103,255,0.08)' }}>
+            <div key={i} className="flex items-start gap-2 p-2.5 rounded-xl"
+                 style={{ background: 'rgba(185,103,255,0.05)', border: '1px solid rgba(185,103,255,0.15)' }}>
               <span className="text-xs font-mono w-10 shrink-0 pt-0.5"
                     style={{ color: IMPACT_COLOR[a.impact_weight] ?? IMPACT_COLOR.LOW }}>
                 {a.impact_weight}
@@ -93,7 +93,7 @@ export default function NewsReferences({ articles }) {
                 ) : (
                   <p className="text-xs leading-snug line-clamp-2" style={{ color: 'rgba(232,213,255,0.8)' }}>{a.headline}</p>
                 )}
-                <div className="flex gap-2 mt-0.5">
+                <div className="flex gap-2 mt-0.5 flex-wrap">
                   <span className="text-xs" style={{ color: 'rgba(185,103,255,0.45)' }}>{a.source}</span>
                   <span className="text-xs" style={{ color: 'rgba(185,103,255,0.2)' }}>·</span>
                   <span className="text-xs" style={{ color: 'rgba(185,103,255,0.45)' }}>{timeAgo(a.hours_ago)}</span>
@@ -106,13 +106,13 @@ export default function NewsReferences({ articles }) {
         })}
       </div>
 
-      {filtered.length > 8 && (
+      {filtered.length > 12 && (
         <button onClick={() => setExpanded(!expanded)}
           className="mt-3 w-full text-xs font-semibold py-2 rounded-lg transition-colors cursor-pointer"
           style={{ color: 'rgba(185,103,255,0.6)', border: '1px solid rgba(185,103,255,0.2)' }}
           onMouseEnter={e => { e.currentTarget.style.color = '#FF71CE'; e.currentTarget.style.borderColor = 'rgba(255,113,206,0.4)' }}
           onMouseLeave={e => { e.currentTarget.style.color = 'rgba(185,103,255,0.6)'; e.currentTarget.style.borderColor = 'rgba(185,103,255,0.2)' }}>
-          {expanded ? 'Show less' : `Show ${filtered.length - 8} more articles`}
+          {expanded ? 'Show less' : `Show ${filtered.length - 12} more articles`}
         </button>
       )}
     </div>

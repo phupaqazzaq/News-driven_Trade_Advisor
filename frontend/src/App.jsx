@@ -222,7 +222,9 @@ export default function App() {
   const [loadingStep, setLoadingStep]     = useState(0)
   const [view, setView]                   = useState('analysis')
   const [rankInfo, setRankInfo]           = useState(null)
+  const [matchHeight, setMatchHeight]     = useState(null)
   const prevViewRef                       = useRef('analysis')
+  const leftColRef                        = useRef(null)
 
   useEffect(() => {
     if (!loading) return
@@ -230,6 +232,18 @@ export default function App() {
     const id = setInterval(() => setLoadingStep(s => (s + 1) % LOADING_STEPS.length), 3500)
     return () => clearInterval(id)
   }, [loading])
+
+  useEffect(() => {
+    const el = leftColRef.current
+    if (!el || !result) { setMatchHeight(null); return }
+    const mq = window.matchMedia('(min-width: 768px)')
+    const update = () => setMatchHeight(mq.matches ? el.offsetHeight : null)
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    mq.addEventListener('change', update)
+    return () => { ro.disconnect(); mq.removeEventListener('change', update) }
+  }, [result])
 
   const switchView = (next) => {
     if (next === view) return
@@ -338,16 +352,16 @@ export default function App() {
                 <div className="space-y-4 md:space-y-5 animate-fade-in">
                   <VerdictCard result={result} onWatchlistChange={() => {}} rankInfo={rankInfo} />
                   <AnalystPanel analyst={result.analyst} currency={result.currency} quoteType={result.quote_type} />
-                  <div className="grid grid-cols-1 md:grid-cols-5 gap-4 md:gap-5">
-                    <div className="md:col-span-3 space-y-4 md:space-y-5">
+                  <div className="grid grid-cols-1 md:grid-cols-5 gap-4 md:gap-5 items-start">
+                    <div ref={leftColRef} className="md:col-span-3 space-y-4 md:space-y-5">
                       <PriceChart ticker={result.ticker} currency={result.currency} />
                       <IndicatorPanel votes={result.technical?.votes} />
                     </div>
-                    <div className="md:col-span-2 space-y-4 md:space-y-5">
+                    <div className="md:col-span-2 flex flex-col" style={matchHeight ? { height: matchHeight } : undefined}>
                       <KeyDrivers articles={result.articles} />
-                      <NewsReferences articles={result.articles} />
                     </div>
                   </div>
+                  <NewsReferences articles={result.articles} />
                   <p className="text-center text-xs pb-4" style={{ color: 'rgba(185,103,255,0.35)' }}>
                     For research and educational purposes only. Not financial advice.
                   </p>

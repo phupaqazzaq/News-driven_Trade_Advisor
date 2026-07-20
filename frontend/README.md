@@ -1,16 +1,27 @@
-# React + Vite
+# Trade Advisor — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite + TailwindCSS dashboard for the Trade Advisor app. Talks to the FastAPI
+backend and renders the BUY / WAIT / SELL verdict, price chart, indicators, analyst
+panel, rankings leaderboard, and cited news references.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev        # → http://localhost:5173 (proxies /analyze, /chart, etc. to :8000)
+```
 
-## React Compiler
+The backend must be running on port 8000 (`python3 -m uvicorn backend.main:app --port 8000 --reload`).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Where things live
 
-## Expanding the ESLint configuration
+```
+src/
+├── App.jsx          # layout, state, Analysis / Rankings / Watchlist nav
+├── api.js           # every backend call (axios)
+├── index.css        # Tailwind base + animations
+└── components/      # VerdictCard, PriceChart, IndicatorPanel, AnalystPanel,
+                     # RankingsPage, MarketNewsFeed, WatchlistPanel, ...
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+For the full component map and design history, see `../CLAUDE.md`.

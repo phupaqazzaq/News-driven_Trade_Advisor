@@ -1,0 +1,38 @@
+---
+aliases:
+  - Roadmap
+  - Plans
+tags:
+  - project/trade-advisor
+  - moc
+  - roadmap
+status: active
+updated: 2026-07-03
+---
+
+# 🗺️ Roadmap
+
+Version plans and the performance analysis, in build order. Parent: [[Trade Advisor — Home]].
+
+```mermaid
+graph LR
+    V1["🗺️ V1"] --> V2["🇹🇭 V2"] --> V3["📊 V3"]
+    PERF["⚡ Efficiency"] -.-> V1
+    click V1 "PLAN.md"
+    click V2 "plan/v2_plan.md"
+    click V3 "plan/v3_plan.md"
+    click PERF "inefficient-part.md"
+```
+
+## Plans
+- 🗺️ [[PLAN]] — **V1**: engine, API, frontend, deploy (shipped)
+- 🇹🇭 [[v2_plan]] — **V2**: Thai SET market support (shipped)
+- 📊 [[v3_plan]] — **V3**: daily rankings + analyst intelligence (shipped)
+- ⚡ [[inefficient-part]] — pipeline bottleneck analysis (all fixed)
+
+---
+
+## Related notes
+- 🏠 [[Trade Advisor — Home]] · 🧩 [[Codebase Map]]
+
+#project/trade-advisor #roadmap

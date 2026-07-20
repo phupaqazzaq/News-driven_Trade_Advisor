@@ -1,3 +1,19 @@
+---
+aliases:
+  - V2 Plan
+  - Thai Market Support
+tags:
+  - project/trade-advisor
+  - doc/roadmap
+  - market/thai
+version: v2
+status: complete
+created: 2026-05-17
+---
+
+> [!success] Status — V2 shipped
+> SET (Stock Exchange of Thailand) support is live. Builds on [[PLAN|V1]] · leads into [[v3_plan|V3]].
+
 # Trade Advisor V2 — Thai Market Support Plan
 
 *Created: 2026-05-17*
@@ -258,3 +274,15 @@ KEY DRIVERS
 - Support SGX (Singapore), HKEx (Hong Kong) — same pattern, different news sources
 - Thai-language UI mode (i18n)
 - Integration with Bisnews or Reuters Thai for premium coverage
+
+---
+
+## Related notes
+- 🏠 [[Trade Advisor — Home]] — project map
+- 🗺️ [[PLAN]] — V1 roadmap (the base engine)
+- 📊 [[v3_plan]] — V3 builds on this
+
+## Implemented by
+- [[set_tickers.py]] · [[settrade.py]] · [[set_official.py]] · [[thai_media.py]]
+- Thai branches in [[sentiment.py]] · [[macro.py]] · [[news.py]]
+- Full file index → [[Codebase Map]]

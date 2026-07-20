@@ -1,3 +1,19 @@
+---
+aliases:
+  - V1 Roadmap
+  - Trade Advisor Plan
+tags:
+  - project/trade-advisor
+  - doc/roadmap
+version: v1
+status: complete
+created: 2026-05-15
+---
+
+> [!success] Status — V1 shipped
+> All four phases below are **complete**. This note is kept as the original roadmap of record.
+> See [[Trade Advisor — Home]] for the live project map.
+
 # Trade Advisor App — Project Plan
 
 ## What It Does
@@ -284,3 +300,16 @@ ALL REFERENCES  [Show 15 more ▼]  [Filter: All | Bullish | Bearish]
 ---
 
 *Draft created: 2026-05-15*
+
+---
+
+## Related notes
+- 🏠 [[Trade Advisor — Home]] — project map
+- ⚡ [[inefficient-part]] — pipeline bottleneck analysis (all fixed)
+- 🇹🇭 [[v2_plan]] — V2: Thai market support
+- 📊 [[v3_plan]] — V3: daily rankings + analyst intelligence
+
+## Implemented by
+- Engine: [[engine.py]] · [[technical.py]] · [[sentiment.py]] · [[macro.py]]
+- API + data: [[main.py]] · [[fetcher.py]] · [[news.py]] · CLI [[run.py]]
+- Full file index → [[Codebase Map]]

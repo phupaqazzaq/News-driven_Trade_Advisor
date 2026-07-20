@@ -1,3 +1,19 @@
+---
+aliases:
+  - Pipeline Bottlenecks
+  - Efficiency Analysis
+tags:
+  - project/trade-advisor
+  - doc/analysis
+  - topic/performance
+status: resolved
+created: 2026-05-17
+---
+
+> [!check] All 4 bottlenecks fixed
+> Every problem documented below was parallelised with `ThreadPoolExecutor` / batched inference.
+> Kept as the analysis of record. Back to [[Trade Advisor — Home]].
+
 # Inefficiency Documentation
 
 *Created: 2026-05-17*
@@ -76,3 +92,13 @@ The scheduler calls `engine.run()` for each watchlist ticker one after another. 
 - **Problems 1 & 4:** `concurrent.futures.ThreadPoolExecutor` — wrap each independent call in a `submit()`, collect with `as_completed()`
 - **Problem 2:** FinBERT batch inference — tokenize all headlines together, single `model(**inputs)` call, split results back per article
 - **Problem 3:** Run `fetch_all` + `_macro_analyze` + `get_ohlcv/get_info` in a thread pool, join before the combine step
+
+---
+
+## Related notes
+- 🏠 [[Trade Advisor — Home]] — project map
+- 🗺️ [[PLAN]] — V1 roadmap (the pipeline this optimises)
+
+## Files touched by the fixes
+- [[news.py]] (Problem 1) · [[sentiment.py]] (Problem 2) · [[engine.py]] (Problem 3) · [[scheduler.py]] (Problem 4)
+- Full file index → [[Codebase Map]]

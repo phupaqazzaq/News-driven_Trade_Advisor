@@ -9,11 +9,11 @@ and a cited news reference panel showing every article that influenced the decis
 
 ```bash
 # CLI (Phase 1 — fully working)
-cd ~/Desktop/idwbp
+cd "$HOME/Documents/Obsidian Vault/idwbp"
 python3 run.py SPY          # any ticker works: AAPL, BTC-USD, QQQ, etc.
 
 # API server (Phase 2)
-cd ~/Desktop/idwbp
+cd "$HOME/Documents/Obsidian Vault/idwbp"
 python3 -m uvicorn backend.main:app --port 8000 --reload
 ```
 
@@ -29,9 +29,10 @@ python3 -m uvicorn backend.main:app --port 8000 --reload
 idwbp/
 ├── CLAUDE.md               ← you are here
 ├── PLAN.md                 ← original V1 roadmap (4 phases, all done)
-├── v2_plan.md              ← Thai market support plan (6 phases, all done)
-├── v3_plan.md              ← Daily rankings + analyst intelligence plan (6 phases, all done)
 ├── inefficient-part.md     ← pipeline bottleneck analysis (all 4 fixes implemented)
+├── plan/
+│   ├── v2_plan.md          ← Thai market support plan (6 phases, all done)
+│   └── v3_plan.md          ← Daily rankings + analyst intelligence plan (6 phases, all done)
 ├── run.py                  ← CLI entry point; also handles all rich terminal display
 ├── requirements.txt
 └── backend/
@@ -55,6 +56,32 @@ idwbp/
     │   └── database.py         ← SQLite/PostgreSQL engine, SessionLocal, init_db()
     └── ranking.py              ← run_universe_rankings(market): bulk engine run + rank + persist
 ```
+
+## Obsidian knowledge base (this folder is a vault subfolder)
+`idwbp/` lives inside an Obsidian vault (`~/Documents/Obsidian Vault`). The user maintains it as a
+**fully interlinked graph with zero orphan files** — every source file, doc, and plan is reachable
+from a hub note. Root-level MOC ("mother node") notes, each grouping a category:
+
+| Note | Groups |
+|---|---|
+| `Trade Advisor — Home.md` | Top-level hub: overview, mermaid diagrams, Dataview status board |
+| `Roadmap.md` | `PLAN.md`, `plan/v2_plan.md`, `plan/v3_plan.md`, `inefficient-part.md` |
+| `Codebase Map.md` | Top-level code map, branches into the 5 hubs below |
+| `Backend.md` | All Python files (`run.py`, `backend/**`) |
+| `Frontend.md` | All React files (`frontend/src/**`) |
+| `Assets & Design.md` | Images (`bg.jpg`, icons) + styles — embeds so they render inline |
+| `Deploy.md` | `Dockerfile`, `docker-compose.yml`, `railway.toml`, `start.sh` |
+| `Docs.md` | `CLAUDE.md`, both `README.md`s, `scrutinize/SKILL.md` |
+
+**When adding a new file to this project, link it into the relevant hub note above** (`[[wikilink]]`)
+so it doesn't become an orphan. `.obsidian/app.json` has `showUnsupportedFiles: true` (so `.py`/`.jsx`
+register as graph nodes) and `userIgnoreFilters` (regex form) excluding `node_modules/`, `dist/`,
+`__pycache__`, `__init__.py`, `package-lock.json`, `signals.db` — these are noise, not linked anywhere.
+Config changes to `.obsidian/` need the user to run **"Reload app without saving"** (Cmd+P) since
+Obsidian is usually open and won't re-read settings on its own.
+
+`README.md` and `frontend/README.md` are real project docs now (not the default Vite/git boilerplate)
+— keep them in sync with this file rather than reverting to generic template text.
 
 ## Signal engine weights
 | Pillar | Weight | File |
@@ -222,17 +249,56 @@ Full multi-device redesign targeting iPhone 15 Plus (430px), iPad Pro 11" (834px
 - `MarketNewsFeed.jsx` — greeting subtitle and "Market mood" label changed to solid white for readability.
 - `RankingsPage.jsx` — empty state ("No rankings yet") is now a frosted glass card with a blue "⟳ Run now" button; body text changed to solid white.
 
+### Obsidian vault documentation pass — Complete ✅ (2026-07-04)
+Restructured the project's docs into a fully interlinked Obsidian graph (zero orphans) instead of
+loose, unlinked planning files:
+- `plan/v2_plan.md`, `plan/v3_plan.md` — moved out of root into `plan/`; deleted a stray byte-identical
+  duplicate `v3_plan.md` that had been left at root
+- New hub notes: `Trade Advisor — Home.md`, `Roadmap.md`, `Codebase Map.md`, `Backend.md`,
+  `Frontend.md`, `Assets & Design.md`, `Deploy.md`, `Docs.md` — see "Obsidian knowledge base" above
+- Every doc gained YAML frontmatter (`tags`, `status`, `version`, `created`) + a `## Related notes` /
+  `## Implemented by` footer with `[[wikilinks]]` back to the code that built it
+- `README.md` and `frontend/README.md` rewritten — were empty/default Vite boilerplate, now real
+  project overviews
+- `.obsidian/app.json` — `showUnsupportedFiles: true` + `userIgnoreFilters` (regex) to keep the graph
+  clean of `node_modules/`, `dist/`, `__pycache__`, `__init__.py`, `package-lock.json`, `signals.db`
+- Deleted `frontend/dist/` (stale build artifact with duplicate `bg.jpg`/`favicon.svg` that broke
+  Obsidian's link resolution) and empty vault-root scaffolding files (`Welcome.md`, blank daily note,
+  empty `.canvas`/`.base` files)
+
+### Key News Drivers / Technical Indicators card alignment fix — Complete ✅ (2026-07-20)
+Bottom edges of the two dashboard cards didn't line up — `KeyDrivers.jsx` (right column) rendered
+taller than the `PriceChart` + `IndicatorPanel` stack (left column).
+- `App.jsx` — root cause was CSS Grid's default `align-items: stretch` silently inflating the
+  `leftColRef` div to match its taller sibling *before* `ResizeObserver`/`offsetHeight` measured it,
+  which defeated the existing height-matching logic. Fix: added `items-start` to the grid container
+  (`grid grid-cols-1 md:grid-cols-5 gap-4 md:gap-5 items-start`) so the left column reports its true
+  natural height; that height is then applied to the right column wrapper via `matchHeight` state
+  (`ResizeObserver` + `matchMedia('(min-width: 768px)')`, effect keyed on `result`)
+- `NewsReferences` moved out of the right column entirely to a full-width row below the grid, now a
+  responsive card grid (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3`) instead of a single-column list;
+  shows 12 articles before "Show more" (was 8)
+- `KeyDrivers.jsx` — card is `h-full flex flex-col` with an internal `overflow-y-auto` list so it
+  stretches to fill the matched height instead of sizing to its own content
+- Verified with a headless Playwright screenshot + bounding-box measurement (not just visual read) —
+  bottom edges align within 0.5px after the fix
+
 ## Running the full stack (Phase 3)
 ```bash
 # Terminal 1 — backend
-cd ~/Desktop/idwbp
+cd "$HOME/Documents/Obsidian Vault/idwbp"
 python3 -m uvicorn backend.main:app --port 8000 --reload
 
 # Terminal 2 — frontend
-cd ~/Desktop/idwbp/frontend
+cd "$HOME/Documents/Obsidian Vault/idwbp/frontend"
 npm run dev
 # Open http://localhost:5173
 ```
+
+> **Port 5173 conflict:** a stale checkout at `~/Desktop/idwbp_old/frontend` sometimes has its own
+> Vite dev server already running on 5173. Check first with `lsof -i :5173`; if occupied by a
+> process whose `cwd` isn't this repo, start this project's frontend on another port instead of
+> killing it: `npm run dev -- --port 5174 --strictPort`.
 
 ## Frontend structure
 ```

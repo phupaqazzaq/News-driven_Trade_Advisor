@@ -22,10 +22,10 @@ export default function KeyDrivers({ articles }) {
   if (!drivers.length) return null
 
   return (
-    <div className="vice-card rounded-2xl p-4 md:p-5">
+    <div className="vice-card rounded-2xl p-4 md:p-5 h-full flex flex-col">
       <h3 className="vice-label mb-4">Key News Drivers</h3>
 
-      <div className="space-y-2.5">
+      <div className="space-y-2.5 flex-1 overflow-y-auto">
         {drivers.map((a, i) => {
           const imp  = IMPACT_STYLE[a.impact_weight] ?? IMPACT_STYLE.LOW
           const sent = SENT_STYLE[a.sentiment] ?? SENT_STYLE.neutral

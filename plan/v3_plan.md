@@ -1,3 +1,21 @@
+---
+aliases:
+  - V3 Plan
+  - Daily Rankings
+  - Analyst Intelligence
+tags:
+  - project/trade-advisor
+  - doc/roadmap
+  - feature/rankings
+  - feature/analyst
+version: v3
+status: complete
+created: 2026-05-25
+---
+
+> [!success] Status — V3 shipped
+> Daily rankings leaderboard + analyst intelligence panel are live. Builds on [[v2_plan|V2]].
+
 # Trade Advisor V3 — Daily Rankings + Analyst Intelligence Plan
 
 *Created: 2026-05-25*
@@ -420,3 +438,16 @@ Forward P/E         9.1×
 - Price alerts: notify when a ranked stock crosses into BUY territory
 - WangchanBERTa (Thai BERT) to replace translation pipeline from V2
 - SGX / HKEx market support (same pattern as V2 Thai extension)
+
+---
+
+## Related notes
+- 🏠 [[Trade Advisor — Home]] — project map
+- 🇹🇭 [[v2_plan]] — V2 (Thai support, prerequisite)
+- 🗺️ [[PLAN]] — V1 roadmap (the base engine)
+- ⚡ [[inefficient-part]] — performance work that keeps rankings fast
+
+## Implemented by
+- [[universe.py]] · [[analyst.py]] · [[ranking.py]] · [[models.py]]
+- Frontend: [[RankingsPage.jsx]] · [[AnalystPanel.jsx]] · [[RankBadge.jsx]]
+- Full file index → [[Codebase Map]]
