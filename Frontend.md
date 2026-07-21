@@ -18,8 +18,10 @@ React + Vite + Tailwind dashboard. Parent: [[Codebase Map]] · siblings: [[Backe
 ## ▶️ Entry points
 - [[main.jsx]] — React root; mounts [[App.jsx]]
 - [[index.html]] — HTML shell (preloads `bg.jpg`, loads fonts, mounts React)
-- [[App.jsx]] — layout, state, Analysis / Rankings / Watchlist nav
+- [[App.jsx]] — layout, state, Analysis / Battle / Rankings / Watchlist nav
 - [[api.js]] — every backend call (axios)
+- [[verdictStyles.js]] — shared BUY/WAIT/SELL color + glow tokens
+- [[format.js]] — currency symbol + price formatting
 
 ## 🧩 Components — `frontend/src/components/`
 - [[VerdictCard.jsx]] — BUY/WAIT/SELL badge + score bars + glow
@@ -28,7 +30,9 @@ React + Vite + Tailwind dashboard. Parent: [[Codebase Map]] · siblings: [[Backe
 - [[IndicatorPanel.jsx]] — 7 indicator votes (neutral = amber)
 - [[AnalystPanel.jsx]] — consensus dots, 12-month target range, growth estimates
 - [[RankingsPage.jsx]] — leaderboard, US/TH tabs, ⟳ Run now
-- [[MarketNewsFeed.jsx]] — landing greeting + market-mood bar + macro news cards
+- [[BattleMode.jsx]] — two-ticker head-to-head duel with animated winner reveal
+- [[MoodRing.jsx]] — landing-page sentiment orb (conic ring + breathing glow)
+- [[MarketNewsFeed.jsx]] — landing greeting + market-mood bar + [[MoodRing.jsx]] + macro news cards
 - [[KeyDrivers.jsx]] — top 5 articles that shaped the verdict
 - [[NewsReferences.jsx]] — full article list, filter by sentiment
 - [[WatchlistPanel.jsx]] — slide-in drawer, latest verdict per ticker
@@ -47,6 +51,6 @@ React + Vite + Tailwind dashboard. Parent: [[Codebase Map]] · siblings: [[Backe
 
 ## Related notes
 - 🧩 [[Codebase Map]] · 🐍 [[Backend]] · 🏠 [[Trade Advisor — Home]]
-- Plans: [[PLAN]] · [[v2_plan]] · [[v3_plan]]
+- Plans: [[PLAN]] · [[v2_plan]] · [[v3_plan]] · [[implementation-plan_21-7-26]]
 
 #project/trade-advisor #frontend

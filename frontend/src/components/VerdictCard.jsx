@@ -2,24 +2,8 @@ import { useState } from 'react'
 import { addToWatchlist, removeFromWatchlist } from '../api'
 import MarketBadge from './MarketBadge'
 import RankBadge from './RankBadge'
-
-const VERDICT_STYLES = {
-  'BUY': {
-    accent: '#05FFA1', glowClass: 'glow-mint', icon: '↑',
-    badgeStyle: { background: 'rgba(5,255,161,0.08)', border: '1px solid rgba(5,255,161,0.55)', color: '#05FFA1', '--badge-glow': 'rgba(5,255,161,0.35)' },
-    cardGlow: { boxShadow: '0 0 0 1px rgba(5,255,161,0.2), 0 0 40px rgba(5,255,161,0.08)' },
-  },
-  'WAIT': {
-    accent: '#01CDFE', glowClass: 'glow-cyan', icon: '~',
-    badgeStyle: { background: 'rgba(1,205,254,0.08)', border: '1px solid rgba(1,205,254,0.55)', color: '#01CDFE', '--badge-glow': 'rgba(1,205,254,0.32)' },
-    cardGlow: { boxShadow: '0 0 0 1px rgba(1,205,254,0.18), 0 0 36px rgba(1,205,254,0.07)' },
-  },
-  'SELL / AVOID': {
-    accent: '#FF355E', glowClass: 'glow-red', icon: '↓',
-    badgeStyle: { background: 'rgba(255,53,94,0.08)', border: '1px solid rgba(255,53,94,0.55)', color: '#FF355E', '--badge-glow': 'rgba(255,53,94,0.32)' },
-    cardGlow: { boxShadow: '0 0 0 1px rgba(255,53,94,0.18), 0 0 36px rgba(255,53,94,0.07)' },
-  },
-}
+import { verdictStyle } from '../verdictStyles'
+import { formatPrice } from '../format'
 
 function ScoreBar({ label, score }) {
   const pct  = Math.round(score * 100)
@@ -44,11 +28,8 @@ export default function VerdictCard({ result, onWatchlistChange, rankInfo }) {
   const [watchlisted, setWatchlisted] = useState(false)
   const [wlLoading, setWlLoading]     = useState(false)
 
-  const style   = VERDICT_STYLES[result.verdict] ?? VERDICT_STYLES['WAIT']
-  const currSym = result.currency === 'THB' ? '฿' : result.currency ?? '$'
-  const price   = result.current_price
-    ? `${currSym}${Number(result.current_price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-    : null
+  const style   = verdictStyle(result.verdict)
+  const price   = formatPrice(result.current_price, result.currency)
 
   const toggleWatchlist = async () => {
     setWlLoading(true)

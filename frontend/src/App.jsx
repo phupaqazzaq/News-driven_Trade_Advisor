@@ -9,6 +9,7 @@ import WatchlistPanel from './components/WatchlistPanel'
 import AnalystPanel from './components/AnalystPanel'
 import RankingsPage from './components/RankingsPage'
 import MarketNewsFeed from './components/MarketNewsFeed'
+import BattleMode from './components/BattleMode'
 import * as api from './api'
 import './index.css'
 
@@ -190,7 +191,10 @@ function MoneyLoader({ step }) {
   )
 }
 
-const NAV_ORDER = { analysis: 0, rankings: 1 }
+// Drives the view-switch slide direction at `slideClass`. A view missing from this map
+// yields `undefined`, and `undefined > n` is false, so it would always slide from the
+// left — every new view needs an entry here.
+const NAV_ORDER = { analysis: 0, battle: 1, rankings: 2 }
 
 function IconChart() {
   return (
@@ -210,6 +214,15 @@ function IconStar() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+    </svg>
+  )
+}
+function IconSwords() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5" />
+      <line x1="13" y1="19" x2="19" y2="13" /><line x1="16" y1="16" x2="20" y2="20" />
+      <polyline points="9.5 14.5 21 3 21 6 14.5 12.5" />
     </svg>
   )
 }
@@ -301,7 +314,7 @@ export default function App() {
 
             {/* Desktop nav */}
             <nav className="hidden md:flex items-center gap-1.5">
-              {[{ id: 'analysis', label: 'Analysis' }, { id: 'rankings', label: 'Rankings' }].map(item => (
+              {[{ id: 'analysis', label: 'Analysis' }, { id: 'battle', label: 'Battle' }, { id: 'rankings', label: 'Rankings' }].map(item => (
                 <button key={item.id} onClick={() => switchView(item.id)}
                   className="text-xs font-bold uppercase tracking-widest px-3.5 py-2 rounded-lg transition-colors cursor-pointer"
                   style={navItemStyle(view === item.id)}>
@@ -329,6 +342,8 @@ export default function App() {
         <div key={view} className={slideClass}>
 
           {view === 'rankings' && <RankingsPage onSelectTicker={handleRankingSelect} />}
+
+          {view === 'battle' && <BattleMode />}
 
           {view === 'analysis' && (
             <>
@@ -375,10 +390,11 @@ export default function App() {
       </main>
 
       {/* ── Mobile bottom nav ── */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 backdrop-blur-md grid grid-cols-3"
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 backdrop-blur-md grid grid-cols-4"
            style={{ background: 'rgba(13,0,21,0.95)', borderTop: '1px solid rgba(185,103,255,0.22)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         {[
           { id: 'analysis', label: 'Analysis', Icon: IconChart },
+          { id: 'battle',   label: 'Battle',   Icon: IconSwords },
           { id: 'rankings', label: 'Rankings', Icon: IconBars  },
         ].map(({ id, label, Icon }) => (
           <button key={id} onClick={() => switchView(id)}

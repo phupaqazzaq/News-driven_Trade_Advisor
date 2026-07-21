@@ -142,6 +142,12 @@ def _save_signal(result: AnalysisResult) -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    # Pre-load FinBERT on the main thread. sentiment.py holds the model in unlocked
+    # module globals, so two concurrent /analyze requests (Battle Mode fires two at
+    # once) would otherwise both see _finbert_loaded=False on a cold server and race
+    # on from_pretrained(). Same guard ranking.py applies before its worker pool.
+    from backend.analyzer.sentiment import _load_finbert
+    await asyncio.to_thread(_load_finbert)
     from backend import scheduler
     scheduler.start()
     yield

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { getMarketNews } from '../api'
+import MoodRing from './MoodRing'
 
 const SENTIMENT_STYLE = {
   bullish: { dot: '#05FFA1', text: '#05FFA1', label: 'Bullish' },
@@ -97,33 +98,47 @@ export default function MarketNewsFeed() {
   const bearish = articles.filter(a => a.sentiment === 'bearish').length
   const neutral = articles.filter(a => a.sentiment === 'neutral').length
 
+  const topDrivers = articles
+    .filter(a => a.impact_weight === 'HIGH')
+    .sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0))
+    .slice(0, 2)
+
   return (
     <div className="mt-4 animate-fade-in">
       <div className="vice-card mb-5 px-5 py-6 rounded-2xl">
-        <h2 className="font-script text-4xl md:text-5xl mb-2 leading-tight"
-            style={{ color: '#FF71CE', textShadow: '0 0 16px rgba(255,113,206,0.8), 0 0 40px rgba(255,113,206,0.35)' }}>
-          {greeting()}
-        </h2>
-        <p className="text-sm leading-relaxed" style={{ color: 'rgba(185,103,255,0.7)' }}>
-          What's moving markets — geopolitics, economics, and macro trends.
-        </p>
+        <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-8">
+          <div className="flex-1 min-w-0">
+            <h2 className="font-script text-4xl md:text-5xl mb-2 leading-tight"
+                style={{ color: '#FF71CE', textShadow: '0 0 16px rgba(255,113,206,0.8), 0 0 40px rgba(255,113,206,0.35)' }}>
+              {greeting()}
+            </h2>
+            <p className="text-sm leading-relaxed" style={{ color: 'rgba(185,103,255,0.7)' }}>
+              What's moving markets — geopolitics, economics, and macro trends.
+            </p>
 
-        {!loading && articles.length > 0 && (
-          <div className="flex items-center gap-3 mt-4 flex-wrap">
-            <span className="text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: 'rgba(185,103,255,0.55)' }}>
-              Market mood
-            </span>
-            <span className="text-sm font-semibold" style={{ color: '#05FFA1' }}>{bullish} bullish</span>
-            <span className="text-sm font-semibold" style={{ color: '#01CDFE' }}>{neutral} neutral</span>
-            <span className="text-sm font-semibold" style={{ color: '#FF355E' }}>{bearish} bearish</span>
-            <div className="flex-1 h-1.5 rounded-full overflow-hidden flex gap-px min-w-[80px]"
-                 style={{ background: 'rgba(185,103,255,0.15)' }}>
-              {bullish > 0 && <div style={{ width: `${bullish/articles.length*100}%`, background: '#05FFA1' }} />}
-              {neutral > 0 && <div style={{ width: `${neutral/articles.length*100}%`, background: '#01CDFE' }} />}
-              {bearish > 0 && <div style={{ width: `${bearish/articles.length*100}%`, background: '#FF355E' }} />}
-            </div>
+            {!loading && articles.length > 0 && (
+              <div className="flex items-center gap-3 mt-4 flex-wrap">
+                <span className="text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: 'rgba(185,103,255,0.55)' }}>
+                  Market mood
+                </span>
+                <span className="text-sm font-semibold" style={{ color: '#05FFA1' }}>{bullish} bullish</span>
+                <span className="text-sm font-semibold" style={{ color: '#01CDFE' }}>{neutral} neutral</span>
+                <span className="text-sm font-semibold" style={{ color: '#FF355E' }}>{bearish} bearish</span>
+                <div className="flex-1 h-1.5 rounded-full overflow-hidden flex gap-px min-w-[80px]"
+                     style={{ background: 'rgba(185,103,255,0.15)' }}>
+                  {bullish > 0 && <div style={{ width: `${bullish/articles.length*100}%`, background: '#05FFA1' }} />}
+                  {neutral > 0 && <div style={{ width: `${neutral/articles.length*100}%`, background: '#01CDFE' }} />}
+                  {bearish > 0 && <div style={{ width: `${bearish/articles.length*100}%`, background: '#FF355E' }} />}
+                </div>
+              </div>
+            )}
           </div>
-        )}
+
+          <div className="flex justify-center md:pr-2">
+            <MoodRing bullish={bullish} bearish={bearish} neutral={neutral}
+                      total={articles.length} topDrivers={topDrivers} />
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

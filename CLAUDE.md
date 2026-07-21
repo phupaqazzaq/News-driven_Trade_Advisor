@@ -214,7 +214,15 @@ Full plan in `v3_plan.md`. What was built:
 ### Neutral indicator color — Updated ✅ (2026-06-22)
 `IndicatorPanel.jsx` — neutral dot, label, header count, and distribution bar segment changed from slate to **amber** (yellow-orange) to distinguish from no-signal grey.
 
-### UI/UX Pro Max redesign — Complete ✅ (2026-06-26)
+### UI/UX Pro Max redesign — Complete ✅ (2026-06-26) — ⚠️ SUPERSEDED BY THE VAPORWAVE THEME
+> **Read this before copying any color or CSS-class name out of this section.**
+> The current branch (`fable_vaporwave`) replaced this OLED skin. The layout/breakpoint work
+> below still holds, but **the colors and glow utility names in this section no longer exist.**
+> `.glow-green` / `.glow-amber` are gone — the real classes are `.glow-mint` / `.glow-cyan` /
+> `.glow-red` / `.glow-pink` / `.glow-purple`. Source of truth is `frontend/src/index.css` and
+> `frontend/src/verdictStyles.js`, not this file. (Copying stale names from here produced a
+> broken plan on 2026-07-21; hence this warning.)
+
 Full multi-device redesign targeting iPhone 15 Plus (430px), iPad Pro 11" (834px), and desktop (1440px). Used `uipro` design system: OLED dark fintech style, Inter + Fira Code typography, verdict glow as signature element.
 
 - `tailwind.config.js` — added `fontFamily`: Inter as default `sans`, Fira Code as default `mono`
@@ -283,6 +291,41 @@ taller than the `PriceChart` + `IndicatorPanel` stack (left column).
 - Verified with a headless Playwright screenshot + bounding-box measurement (not just visual read) —
   bottom edges align within 0.5px after the fix
 
+### V4 — Battle Mode + Market Mood Ring — Complete ✅ (2026-07-21)
+Full plan in `plan/implementation-plan_21-7-26.md`. Two "flashy", interaction-led features
+(deliberately not engine refinements — that backlog is `plan/plan-21-7-26.md`).
+
+- `backend/main.py` — **lifespan now pre-loads FinBERT** via `asyncio.to_thread(_load_finbert)`.
+  Required by Battle Mode: `sentiment.py` holds the model in module globals with no lock, so two
+  concurrent `/analyze` calls on a cold server would both call `from_pretrained()`. Same guard
+  `ranking.py` already applied before its worker pool. Also makes the first analysis faster.
+- `frontend/src/verdictStyles.js` (NEW) — `VERDICT_STYLES` map extracted out of `VerdictCard.jsx`
+  so BattleMode and VerdictCard can't drift on verdict colors. Exports `verdictStyle(verdict)`.
+- `frontend/src/format.js` (NEW) — `currencySymbol()` / `formatPrice()`. **Fixes a pre-existing
+  bug**: `VerdictCard` rendered `USD326.59` because it fell back to the raw ISO code for anything
+  that wasn't THB. Now `$` / `฿` / `€` / `£` / `¥`, code as fallback.
+- `frontend/src/components/MoodRing.jsx` (NEW) — landing-page sentiment orb. Conic-gradient ring
+  shows the bullish/neutral/bearish split; inner disc shows a 0–100 mood score (bull share of
+  directional articles) with a white numeral and colored halo; hue runs red→mint on that same
+  ratio. Hover/tap reveals the top 2 HIGH-impact headlines driving it. Presentational only —
+  `MarketNewsFeed` computes and passes the counts, no second fetch.
+- `frontend/src/components/MarketNewsFeed.jsx` — greeting card is now a 2-column flex row
+  (greeting + existing mood bar on the left, orb on the right); stacks on mobile. Mood bar kept.
+- `frontend/src/components/BattleMode.jsx` (NEW) — two-ticker duel. Uses **`Promise.allSettled`,
+  not `Promise.all`**, so one bad ticker cannot discard the other side's result. Confidence bars
+  race in (900ms, 150ms stagger), winner card gets `animate-battle-win` + full opacity, loser
+  dims to 0.72. Winner by `composite_score`, tie at 2dp → "Draw", one-side-failed → "No contest".
+  Calls `api.analyze` directly — **not** App's `analyze()` wrapper, which force-switches the view.
+- `frontend/src/App.jsx` — four edit sites for the new view: `NAV_ORDER` (`{analysis:0, battle:1,
+  rankings:2}` — a view missing here silently always slides from the left), `view` state, desktop
+  nav array, mobile bottom nav `grid-cols-3` → `grid-cols-4` + new `IconSwords`.
+- `frontend/src/index.css` — new `moodBreathe` + `battleWin` keyframes, both added to the existing
+  `prefers-reduced-motion` block.
+
+Verified in a real browser (Playwright, 1440px + 430px): concurrent double-`/analyze` returns
+200/200 with real sentiment scores; error isolation confirmed (valid ticker still renders when the
+other 404s); reduced-motion confirmed to compute `animation-name: none`.
+
 ## Running the full stack (Phase 3)
 ```bash
 # Terminal 1 — backend
@@ -303,8 +346,10 @@ npm run dev
 ## Frontend structure
 ```
 frontend/src/
-├── App.jsx                     # Main layout, state, Analysis/Rankings nav tabs
+├── App.jsx                     # Main layout, state, Analysis/Battle/Rankings nav tabs
 ├── api.js                      # All axios calls (analyze, chart, watchlist, rankings, analyst, market news)
+├── verdictStyles.js            # Shared BUY/WAIT/SELL color + glow tokens (VerdictCard + BattleMode)
+├── format.js                   # currencySymbol() / formatPrice()
 ├── index.css                   # Tailwind base + dark scrollbar + keyframe animations
 └── components/
     ├── TickerSearch.jsx         # Input + 🇺🇸 US / 🇹🇭 Thai SET tabs with market quick-picks
@@ -315,7 +360,9 @@ frontend/src/
     ├── IndicatorPanel.jsx       # 7 indicator votes; neutral = amber, bullish = green, bearish = red
     ├── AnalystPanel.jsx         # Consensus dots, 12-month target range bar, growth estimates; hidden for uncovered stocks; chip for ETFs/crypto
     ├── RankingsPage.jsx         # Leaderboard with US/TH tabs, ⟳ Run now button, skeleton loading, stale-data warning
-    ├── MarketNewsFeed.jsx       # Landing page: greeting + market mood bar + 18 macro/geo news cards
+    ├── BattleMode.jsx           # Two-ticker head-to-head duel, racing confidence bars, winner flourish
+    ├── MoodRing.jsx             # Landing sentiment orb: conic ring + 0–100 score + top-driver tooltip
+    ├── MarketNewsFeed.jsx       # Landing page: greeting + mood bar + MoodRing + 18 macro/geo news cards
     ├── TerrariaBackground.jsx   # Pixel-art Terraria night scene SVG (z-index -11, fallback layer)
     ├── ImageBackground.jsx      # Full-viewport bg image via <picture> AVIF/WebP/JPG (z-index -10)
     ├── KeyDrivers.jsx           # Top 5 articles with sentiment/impact badges + links
