@@ -21,7 +21,9 @@ python3 -m uvicorn backend.main:app --port 8000 --reload
 - Uses the system `python3` at `/opt/anaconda3/bin/python3` (Python 3.12)
 - Do NOT use `python` or `pip` — always use `python3` and `pip install` via the anaconda python
 - All core deps are already installed: `yfinance`, `pandas`, `rich`, `feedparser`, `vaderSentiment`
-- `transformers` (5.5.4) and `torch` are also installed → FinBERT is active by default
+- `transformers` (5.5.4) and `torch` are also installed **in this local anaconda env**, so
+  FinBERT is active by default *here* — but they're commented out in `requirements.txt`, so
+  containerised builds fall back to VADER. See the ⚠️ note under "Sentiment model".
 
 ## Project structure
 
@@ -113,8 +115,21 @@ Impact weight logic: HIGH = under 6h old AND confidence > 80%; MEDIUM = under 24
 ## Sentiment model
 - Primary: **FinBERT** (`ProsusAI/finbert`) — finance-tuned BERT, labels: bullish/bearish/neutral
 - Fallback: **VADER** (automatic if transformers/torch not available)
-- Model is loaded lazily on first call and cached for the session
+- Pre-loaded at server startup in `main.py`'s `lifespan` (V4). Falls back silently to VADER if
+  transformers/torch aren't installed — `_load_finbert()` swallows the ImportError.
 - Check which is active: `from backend.analyzer.sentiment import using_finbert`
+
+> [!warning] ⚠️ FinBERT runs locally but **has never run in a deployed build** (found 2026-07-21)
+> `torch` and `transformers` are **commented out in `requirements.txt`**, so the Docker image
+> doesn't contain them and every containerised deploy has silently used VADER. Locally they're
+> installed in the anaconda python, so `using_finbert` is True on your machine — which is why
+> the gap went unnoticed.
+>
+> To actually ship FinBERT: uncomment those two lines in `requirements.txt` and deploy somewhere
+> with enough RAM (~1.5 GB+ for torch + the ~400 MB model). See "Hosting status" below —
+> Hugging Face Spaces' free tier is the option that fits. Expect a much larger image and a
+> slower cold start; the startup preload makes that cost visible up front instead of on the
+> first user request.
 
 ## Key data types
 
@@ -382,10 +397,32 @@ docker compose up --build
 # Visit http://localhost:8000 — FastAPI serves both the API and the React build
 ```
 
-### Deploy to Railway
-**Live URL: https://trade-advisor-production-d49d.up.railway.app**
+### Hosting status — ⚠️ Railway trial expired (2026-07-21)
 
-To redeploy after changes:
+**Do not run `railway up` — the trial is out.** The old URL
+(`https://trade-advisor-production-d49d.up.railway.app`) should be assumed dead.
+Nothing is deployed right now; local dev is the only running environment.
+
+**Migration is cheap when you get to it.** `railway.toml` is the *only* Railway-specific
+file (7 lines of build + healthcheck config). The `Dockerfile` is vanilla multi-stage and
+runs on any container host unchanged.
+
+Candidate hosts, in recommended order:
+
+1. **Hugging Face Spaces** *(recommended)* — free CPU tier has ~16 GB RAM, which is the only
+   free option with room to actually enable FinBERT in production (see the ⚠️ note under
+   "Sentiment model" — prod has never run it). Native Docker support; needs `app_port: 8000`
+   declared in the Space `README.md` frontmatter, or switch the Dockerfile to HF's default
+   7860. Right venue for an ML/NLP portfolio piece.
+2. **Render free tier** — nearest like-for-like Railway swap, but 512 MB RAM means staying on
+   VADER, and it cold-starts after ~15 min idle.
+
+Caveat for any free tier: `backend/db/signals.db` is **ephemeral** — watchlist and
+`daily_rankings` reset on restart. Fine for a demo; the ranking job repopulates.
+
+### Deploy to Railway (historical — trial expired, kept for reference)
+
+To redeploy after changes (⚠️ no longer works, trial out):
 ```bash
 git push origin main
 railway up --detach --service trade-advisor
