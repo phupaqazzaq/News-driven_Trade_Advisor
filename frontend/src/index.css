@@ -117,14 +117,6 @@ body {
 }
 .animate-badge-breathe { animation: badgeBreathe 3s ease-in-out infinite; }
 
-/* Mood ring — slow ambient breath; drop-shadow rides currentColor so the glow
-   follows the orb's sentiment hue without a second variable to keep in sync. */
-@keyframes moodBreathe {
-  0%, 100% { transform: scale(1);     filter: drop-shadow(0 0 10px currentColor); }
-  50%      { transform: scale(1.045); filter: drop-shadow(0 0 26px currentColor); }
-}
-.animate-mood-breathe { animation: moodBreathe 6s ease-in-out infinite; }
-
 /* Battle mode — winner flourish: one punch-in, then a settled glow */
 @keyframes battleWin {
   0%   { transform: scale(1);    filter: drop-shadow(0 0 0 currentColor); }
@@ -188,7 +180,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .animate-grid-scroll, .animate-sun-pulse, .animate-palm-sway,
   .animate-neon-flicker, .animate-neon-breathe, .animate-badge-breathe,
-  .animate-mood-breathe, .animate-battle-win,
+  .animate-battle-win,
   .animate-fade-in, .animate-fade, .animate-slide-in-right,
   .animate-view-right, .animate-view-left,
   *[style*="beatRing"], *[style*="eqBar"] {

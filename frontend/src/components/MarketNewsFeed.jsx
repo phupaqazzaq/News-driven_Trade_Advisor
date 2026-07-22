@@ -39,27 +39,37 @@ function NewsCard({ article }) {
        onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(255,113,206,0.45)'; e.currentTarget.style.boxShadow = '0 0 16px rgba(255,113,206,0.12)' }}
        onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(185,103,255,0.18)'; e.currentTarget.style.boxShadow = 'none' }}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs truncate" style={{ color: 'rgba(185,103,255,0.5)' }}>{article.source}</span>
+        <span className="text-xs font-semibold truncate"
+              style={{ color: '#C79BFF', textShadow: '0 0 10px rgba(185,103,255,0.75)' }}>
+          {article.source}
+        </span>
         <div className="flex items-center gap-1.5 shrink-0">
           {impact !== 'LOW' && (
-            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded"
-                  style={{ color: imp.color, background: imp.bg, border: `1px solid ${imp.border}` }}>
+            <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded"
+                  style={{ color: imp.color, background: imp.bg, border: `1px solid ${imp.border}`,
+                           textShadow: `0 0 9px ${imp.color}` }}>
               {impact}
             </span>
           )}
-          <span className="text-xs" style={{ color: 'rgba(185,103,255,0.35)' }}>{timeAgo(article.hours_ago)}</span>
+          <span className="text-xs font-mono"
+                style={{ color: '#7FE9FF', textShadow: '0 0 9px rgba(1,205,254,0.7)' }}>
+            {timeAgo(article.hours_ago)}
+          </span>
         </div>
       </div>
 
-      <p className="text-sm leading-snug line-clamp-3 flex-1" style={{ color: 'rgba(232,213,255,0.8)' }}>
+      <p className="text-sm leading-snug line-clamp-3 flex-1" style={{ color: 'rgba(240,228,255,0.94)' }}>
         {article.headline}
       </p>
 
       <div className="flex items-center gap-1.5 mt-auto">
         <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: s.dot, boxShadow: `0 0 6px ${s.dot}` }} />
-        <span className="text-xs font-semibold" style={{ color: s.text }}>{s.label}</span>
+        <span className="text-xs font-bold" style={{ color: s.text, textShadow: `0 0 10px ${s.dot}` }}>
+          {s.label}
+        </span>
         {article.confidence != null && (
-          <span className="text-xs font-mono ml-auto" style={{ color: 'rgba(185,103,255,0.4)' }}>
+          <span className="text-xs font-mono font-bold ml-auto"
+                style={{ color: s.text, textShadow: `0 0 10px ${s.dot}` }}>
             {Math.round(article.confidence * 100)}%
           </span>
         )}
@@ -98,38 +108,47 @@ export default function MarketNewsFeed() {
   const bearish = articles.filter(a => a.sentiment === 'bearish').length
   const neutral = articles.filter(a => a.sentiment === 'neutral').length
 
-  const topDrivers = articles
-    .filter(a => a.impact_weight === 'HIGH')
-    .sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0))
-    .slice(0, 2)
+  // Prefer HIGH-impact stories, but fall back to the most confident of whatever we
+  // have — plenty of days return zero HIGH articles, and an orb that silently does
+  // nothing on click reads as broken.
+  const byConfidence = (a, b) => (b.confidence ?? 0) - (a.confidence ?? 0)
+  const highImpact   = articles.filter(a => a.impact_weight === 'HIGH').sort(byConfidence)
+  const topDrivers   = (highImpact.length ? highImpact : [...articles].sort(byConfidence)).slice(0, 2)
+
+  const total    = articles.length || 1
+  const bullPct  = (bullish / total) * 100
+  const neutPct  = ((bullish + neutral) / total) * 100
 
   return (
     <div className="mt-4 animate-fade-in">
       <div className="vice-card mb-5 px-5 py-6 rounded-2xl">
-        <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-8">
+        <div className="flex flex-col md:flex-row md:items-center gap-5 md:gap-8">
           <div className="flex-1 min-w-0">
-            <h2 className="font-script text-4xl md:text-5xl mb-2 leading-tight"
-                style={{ color: '#FF71CE', textShadow: '0 0 16px rgba(255,113,206,0.8), 0 0 40px rgba(255,113,206,0.35)' }}>
+            <h2 className="font-script text-5xl md:text-6xl mb-4 leading-[1.15]"
+                style={{ color: '#FF71CE', textShadow: '0 0 18px rgba(255,113,206,0.85), 0 0 46px rgba(255,113,206,0.4)' }}>
               {greeting()}
             </h2>
-            <p className="text-sm leading-relaxed" style={{ color: 'rgba(185,103,255,0.7)' }}>
+            <p className="text-sm md:text-base leading-relaxed"
+               style={{ color: 'rgba(240,228,255,0.9)', textShadow: '0 0 12px rgba(185,103,255,0.45)' }}>
               What's moving markets — geopolitics, economics, and macro trends.
             </p>
 
             {!loading && articles.length > 0 && (
               <div className="flex items-center gap-3 mt-4 flex-wrap">
-                <span className="text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: 'rgba(185,103,255,0.55)' }}>
+                <span className="text-[10px] font-bold uppercase tracking-[0.22em]"
+                      style={{ color: 'rgba(214,190,255,0.85)' }}>
                   Market mood
                 </span>
-                <span className="text-sm font-semibold" style={{ color: '#05FFA1' }}>{bullish} bullish</span>
-                <span className="text-sm font-semibold" style={{ color: '#01CDFE' }}>{neutral} neutral</span>
-                <span className="text-sm font-semibold" style={{ color: '#FF355E' }}>{bearish} bearish</span>
-                <div className="flex-1 h-1.5 rounded-full overflow-hidden flex gap-px min-w-[80px]"
-                     style={{ background: 'rgba(185,103,255,0.15)' }}>
-                  {bullish > 0 && <div style={{ width: `${bullish/articles.length*100}%`, background: '#05FFA1' }} />}
-                  {neutral > 0 && <div style={{ width: `${neutral/articles.length*100}%`, background: '#01CDFE' }} />}
-                  {bearish > 0 && <div style={{ width: `${bearish/articles.length*100}%`, background: '#FF355E' }} />}
-                </div>
+                <span className="text-sm font-bold" style={{ color: '#05FFA1', textShadow: '0 0 11px rgba(5,255,161,0.8)' }}>{bullish} bullish</span>
+                <span className="text-sm font-bold" style={{ color: '#01CDFE', textShadow: '0 0 11px rgba(1,205,254,0.8)' }}>{neutral} neutral</span>
+                <span className="text-sm font-bold" style={{ color: '#FF355E', textShadow: '0 0 11px rgba(255,53,94,0.8)' }}>{bearish} bearish</span>
+                {/* Feathered stops rather than butted solid blocks, so the bar reads
+                    like the ring instead of a pie chart with hard seams. */}
+                <div className="flex-1 h-1.5 rounded-full min-w-[80px]"
+                     style={{ background: `linear-gradient(90deg,
+                       #05FFA1 0%, #05FFA1 ${bullPct - 5}%,
+                       #01CDFE ${bullPct + 5}%, #01CDFE ${neutPct - 5}%,
+                       #FF355E ${neutPct + 5}%, #FF355E 100%)` }} />
               </div>
             )}
           </div>

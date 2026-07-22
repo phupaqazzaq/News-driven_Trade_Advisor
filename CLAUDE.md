@@ -341,6 +341,30 @@ Verified in a real browser (Playwright, 1440px + 430px): concurrent double-`/ana
 200/200 with real sentiment scores; error isolation confirmed (valid ticker still renders when the
 other 404s); reduced-motion confirmed to compute `animation-name: none`.
 
+### Mood ring → radial EQ visualizer + landing readability pass — Complete ✅ (2026-07-22)
+The V4 mood ring shipped as a conic-gradient donut; the hard mint|cyan|red seams read as a pie
+chart, and most of the landing card's supporting text was too dim.
+
+- `MoodRing.jsx` — **conic gradient replaced with a 56-bar radial EQ visualizer** (NCS style,
+  matching the horizon bars in `App.jsx`'s `MiamiBackground`). Each bar is a rotated wrapper with
+  an inner element carrying the animation, so the rotate transform isn't clobbered. Bars use an
+  inline `animation: eqBar …` string — the existing `*[style*="eqBar"]` reduced-motion selector
+  picks that up for free. Per-bar duration/delay/length are derived from the index so the ring
+  dances instead of pulsing as one block.
+- **No hard colour seams.** `zoneStops()` places a colour stop at the *centre* of each sentiment
+  zone and `sampleRing()` lerps between neighbouring stops with wraparound, so a wider zone still
+  holds its pure colour longer (proportions read) but transitions are gradual.
+- Legibility: score numeral is white with a coloured halo; the mood word and `MOOD` caption use
+  the hue lifted 42% toward white (`textColor`) — the raw sentiment hue is mid-tone and vanishes
+  against the dark disc. Ring grew 140px → 184px.
+- `MarketNewsFeed.jsx` — greeting `text-4xl/5xl` → `text-5xl/6xl`; subtitle, source, time-ago,
+  confidence %, sentiment label and mood counts all brightened and given neon `textShadow`.
+  The stacked mood bar became a single feathered `linear-gradient` (matches the ring, no seams).
+  Greeting column is `md:items-center` against the taller orb so the card isn't lopsided.
+- `topDrivers` now falls back to the most-confident articles when the feed returns **zero**
+  HIGH-impact stories — common, and previously left the orb silently inert on click.
+- `index.css` — removed the now-unused `moodBreathe` keyframe/class (the bars are the motion).
+
 ## Running the full stack (Phase 3)
 ```bash
 # Terminal 1 — backend
