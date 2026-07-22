@@ -115,24 +115,36 @@ export default function MarketNewsFeed() {
   const highImpact   = articles.filter(a => a.impact_weight === 'HIGH').sort(byConfidence)
   const topDrivers   = (highImpact.length ? highImpact : [...articles].sort(byConfidence)).slice(0, 2)
 
+  // Per-sentiment headlines so each band of the orb can show what's behind it.
+  const driversFor = (sentiment) =>
+    articles.filter(a => a.sentiment === sentiment).sort(byConfidence).slice(0, 2)
+  const drivers = {
+    bullish: driversFor('bullish'),
+    neutral: driversFor('neutral'),
+    bearish: driversFor('bearish'),
+  }
+
   const total    = articles.length || 1
   const bullPct  = (bullish / total) * 100
   const neutPct  = ((bullish + neutral) / total) * 100
 
   return (
     <div className="mt-4 animate-fade-in">
-      <div className="vice-card mb-5 px-5 py-6 rounded-2xl">
+      <div className="vice-card mb-5 px-10 py-6 rounded-2xl">
         {/* Left column stretches to the orb's height and pins the greeting to the top
             with the supporting copy pushed to the bottom (md:mt-auto), so the text
             spans the card instead of bunching up against the script line. */}
-        <div className="flex flex-col md:flex-row gap-5 md:gap-8">
+        <div className="flex flex-col md:flex-row gap-5 md:gap-12">
           <div className="flex-1 min-w-0 flex flex-col md:-mt-2">
-            <h2 className="font-script text-5xl md:text-6xl mb-4 leading-[1.15]"
+            {/* `relative top-*` not a margin: this h2 sits in a flex column whose
+                height is stretch-linked to the orb, so changing its box re-flows the
+                subtitle and mood row with it. Offsetting it visually leaves them put. */}
+            <h2 className="font-script text-5xl md:text-6xl mb-4 leading-[1.15] relative top-7"
                 style={{ color: '#FF71CE', textShadow: '0 0 18px rgba(255,113,206,0.85), 0 0 46px rgba(255,113,206,0.4)' }}>
               {greeting()}
             </h2>
 
-            <div className="md:mt-auto md:pb-1">
+            <div className="md:mt-16 md:pb-1">
             <p className="text-sm md:text-base leading-relaxed"
                style={{ color: 'rgba(240,228,255,0.9)', textShadow: '0 0 12px rgba(185,103,255,0.45)' }}>
               What's moving markets — geopolitics, economics, and macro trends.
@@ -161,7 +173,7 @@ export default function MarketNewsFeed() {
 
           <div className="flex justify-center md:items-center md:pr-2">
             <MoodRing bullish={bullish} bearish={bearish} neutral={neutral}
-                      total={articles.length} topDrivers={topDrivers} />
+                      total={articles.length} topDrivers={topDrivers} drivers={drivers} />
           </div>
         </div>
       </div>

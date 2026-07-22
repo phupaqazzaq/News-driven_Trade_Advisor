@@ -353,9 +353,9 @@ chart, and most of the landing card's supporting text was too dim. Went conic �
   Per-dot radius jitter, size, duration and delay are derived from the index so they breathe on
   independent clocks. A blurred radial haze sits under them to bind the dots into one aura.
   Core disc has its own slow `coreBreathe`.
-- **No hard colour seams.** `zoneStops()` places a colour stop at the *centre* of each sentiment
-  zone and `sampleRing()` lerps between neighbouring stops with wraparound, so a wider zone still
-  holds its pure colour longer (proportions read) but transitions are gradual.
+- ~~**No hard colour seams.** `zoneStops()` / `sampleRing()` blend between zone centres.~~
+  ⚠️ **Superseded the same day** — blending made the three proportions unreadable. Both functions
+  are gone; see "Separated sentiment bands" below for what replaced them.
 - Legibility: score numeral is white with a coloured halo; the mood word and `MOOD` caption use
   the hue lifted 42% toward white (`textColor`) — the raw sentiment hue is mid-tone and vanishes
   against the dark disc.
@@ -368,6 +368,46 @@ chart, and most of the landing card's supporting text was too dim. Went conic �
 - `index.css` — `auraDot` + `coreBreathe` keyframes, both added to the `prefers-reduced-motion`
   block (verified: `animationName` computes to `none` under `reduce`). Dropped the interim
   `moodBreathe`.
+
+### Mood ring: separated sentiment bands + per-category drivers — Complete ✅ (2026-07-22)
+Blending the three sentiments into one gradient made the ratio unreadable. The orb is now three
+**discrete bands** you can interrogate individually. This is the current design — the blending
+described in the section above is gone.
+
+- `buildBands()` replaces `zoneStops()`/`sampleRing()`. Each sentiment gets one contiguous arc
+  sized to its share, in its own **solid** colour, with a `GAP` (0.028 turn ≈ 10°) of empty space
+  between arcs. The gap does the separating, so proportions read cleanly with no hard seam to look
+  at. Zones with a zero count are dropped, and the gap allowance adapts to how many remain.
+- **Per-band hit areas.** `donutSector()` builds SVG arc paths over each band; the `<svg>` is
+  `pointer-events: none` with `auto` only on the paths, so the core stays hoverable underneath.
+  Hovering a band dims the others to 22%, swaps the core to that band's **count + name**, retitles
+  the readout (`55% NEUTRAL`), and shows that sentiment's top 2 headlines. Hovering the **core**
+  keeps every band lit and shows the overall drivers.
+- `MarketNewsFeed.jsx` passes a `drivers` prop (`{bullish, neutral, bearish}` → top 2 by
+  confidence each) alongside the existing overall `topDrivers`.
+- **Dot field densified**: 3 shells / 92 dots → **6 shells / 283 dots**, sizes 4.4px → 2.6–1.4px,
+  counts falling off outward, so it reads as a cloud radiating off the core rather than countable
+  rings. Each shell's breath lags the one inside it, so the pulse travels outward.
+  Each shell also gets a **golden-ratio angular offset** (`s * 0.618`, wrapped inside the band) —
+  without it every shell starts at the same angle and the dots line up into visible radial spokes.
+
+Three bugs found by testing in a real browser, all fixed:
+- **Mobile taps did nothing.** Touch fires an emulated `mouseenter`/`click` right after
+  `pointerdown`, so a tap toggled the panel open and the synthetic events instantly closed it.
+  `pointerOps()` now detects real touches via `pointerType` and suppresses the mouse handlers for
+  700ms after one.
+- **Hovering the core dimmed every band** (orb looked dead). The dim test keyed off `hovered`,
+  which includes `'core'`; it now keys off the active *band*.
+- **The card resized on hover.** The readout text (`Fearful` ↔ `28% bearish`) was sizing the orb
+  column, so the left column and its `flex-1` mood bar reflowed; and `Cautiously mixed` wrapped to
+  two lines, changing the card height. Fixed by pinning the column to `width: SIZE`, making the
+  text block `w-full whitespace-nowrap`, and shortening the middle label to **`Mixed`**
+  (Euphoric / Mixed / Fearful). Verified: column 192px and card 290px across all seven possible
+  label strings. **Keep mood labels short** — the readout can no longer wrap, so a long one spills.
+- The driver panel sat below the orb at a fixed offset, which put it at y=500 on a 430px-tall
+  landscape phone — entirely past the fold. It now sits **beside** the orb on `md:`
+  (`md:right-full md:top-1/2`) and below it only on mobile, via a `--panel-top` CSS var so the
+  mobile offset stays tied to `SIZE`.
 
 ## Running the full stack (Phase 3)
 ```bash
@@ -404,7 +444,7 @@ frontend/src/
     ├── AnalystPanel.jsx         # Consensus dots, 12-month target range bar, growth estimates; hidden for uncovered stocks; chip for ETFs/crypto
     ├── RankingsPage.jsx         # Leaderboard with US/TH tabs, ⟳ Run now button, skeleton loading, stale-data warning
     ├── BattleMode.jsx           # Two-ticker head-to-head duel, racing confidence bars, winner flourish
-    ├── MoodRing.jsx             # Landing sentiment orb: conic ring + 0–100 score + top-driver tooltip
+    ├── MoodRing.jsx             # Landing sentiment orb: 3 separated aura-dot bands, hover a band for its headlines
     ├── MarketNewsFeed.jsx       # Landing page: greeting + mood bar + MoodRing + 18 macro/geo news cards
     ├── TerrariaBackground.jsx   # Pixel-art Terraria night scene SVG (z-index -11, fallback layer)
     ├── ImageBackground.jsx      # Full-viewport bg image via <picture> AVIF/WebP/JPG (z-index -10)
