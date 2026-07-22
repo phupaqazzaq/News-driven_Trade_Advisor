@@ -138,8 +138,10 @@ export default function MarketNewsFeed() {
           <div className="flex-1 min-w-0 flex flex-col md:-mt-2">
             {/* `relative top-*` not a margin: this h2 sits in a flex column whose
                 height is stretch-linked to the orb, so changing its box re-flows the
-                subtitle and mood row with it. Offsetting it visually leaves them put. */}
-            <h2 className="font-script text-5xl md:text-6xl mb-4 leading-[1.15] relative top-7"
+                subtitle and mood row with it. Offsetting it visually leaves them put.
+                md: only — mobile stacks with just mb-4 beneath the greeting, so the same
+                nudge there drops the script text straight onto the subtitle. */}
+            <h2 className="font-script text-5xl md:text-6xl mb-4 leading-[1.15] md:relative md:top-7"
                 style={{ color: '#FF71CE', textShadow: '0 0 18px rgba(255,113,206,0.85), 0 0 46px rgba(255,113,206,0.4)' }}>
               {greeting()}
             </h2>

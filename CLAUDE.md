@@ -409,6 +409,55 @@ Three bugs found by testing in a real browser, all fixed:
   (`md:right-full md:top-1/2`) and below it only on mobile, via a `--panel-top` CSS var so the
   mobile offset stays tied to `SIZE`.
 
+#### Greeting card layout — the three knobs, and why they're not margins
+`MarketNewsFeed.jsx`'s greeting card is a flex row on `md:` (text column + orb) and a stacked
+column on mobile. The two layouts have **very different vertical budgets**, which has caused the
+same bug twice. Knobs:
+
+| Element | Class | Controls |
+|---|---|---|
+| `h2` greeting | `md:relative md:top-7` | Greeting's vertical position **only** |
+| block below `h2` | `md:mt-16` | Gap between greeting and the subtitle + mood row |
+| left column | `md:-mt-2` | The whole text column |
+
+> [!warning] Position the greeting with `relative top-*`, never a margin
+> The `h2` sits in a flex column whose height is stretch-linked to the orb. Any change to its
+> **box** (margin, padding, font-size) re-flows the subtitle and mood row with it — measured:
+> `mt-6` moved all three by 24px, `relative top-6` moved only the greeting. Same reason
+> `text-*` size changes shift the block below by the height delta; add a fixed height to the
+> `h2` if you want size and position to be independent.
+
+> [!warning] Prefix layout nudges with `md:`
+> The offset was originally unconditional `relative top-7`. Desktop has a 64px `md:mt-16` gap to
+> absorb it; mobile has only `mb-4` (16px), so the same nudge dropped the script text **on top of**
+> the subtitle. Anything added to that `h2` hits mobile too unless it's `md:`-prefixed.
+
+## Viewing the app on a phone
+Three options, cheapest first. None of these are a deploy — see "Hosting status" for that.
+
+```bash
+# 1. Same Wi-Fi — bind to all interfaces, then open http://<your-LAN-ip>:8000 on the phone
+python3 -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
+
+# 2. Anywhere (laptop must stay on) — free, no account, prints a public https URL
+cloudflared tunnel --url http://localhost:8000        # brew install cloudflared
+```
+
+Both serve the API **and** the React build from port 8000 — one origin, so no CORS or proxy
+config. `backend/main.py:565-567` mounts `frontend/dist` as the SPA, but **`_dist.exists()` is
+evaluated at import time**, so `dist/` must exist *before* the server starts — build first, then
+launch, or `/` will 404 while `/health` works.
+
+> [!warning] The tunnel serves `frontend/dist`, not the Vite dev server
+> Frontend edits do **not** appear on the phone until you re-run `npm run build`. Verify what's
+> actually being served by comparing the bundle hash: `curl -s <url>/ | grep -oE 'index-[^.]+\.js'`
+> against `ls frontend/dist/assets/`. Local `localhost:5173` development is unaffected.
+
+Quick-tunnel URLs are random, public (unguessable but unauthenticated), and **change every
+restart** — fine for showing someone, not for a CV link.
+
+## Running the full stack (Phase 3)
+
 ## Running the full stack (Phase 3)
 ```bash
 # Terminal 1 — backend
