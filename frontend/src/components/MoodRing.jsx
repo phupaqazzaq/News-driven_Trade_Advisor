@@ -6,23 +6,36 @@ const RED   = [255, 53, 94]
 const IDLE  = [120, 88, 158]
 const WHITE = [255, 255, 255]
 
-const SIZE      = 184   // container box
-const RADIUS    = 54    // where bars start
-const BAR_W     = 3
-const BAR_MIN   = 11
-const BAR_RANGE = 21
-const NUM_BARS  = 56
+const SIZE   = 178   // container box; outermost dots reach ~86 from centre
+const CORE_R = 44    // radius of the solid centre disc
 
 const mix  = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t))
 const rgba = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`
 
-// Deterministic per-bar motion so the ring dances like an EQ instead of pulsing as
-// one block. Same trick as the horizon bars in App.jsx's MiamiBackground.
-const BARS = Array.from({ length: NUM_BARS }, (_, i) => ({
-  len:   BAR_MIN + ((i * 11) % BAR_RANGE),
-  dur:   0.7 + ((i * 7) % 10) * 0.11,
-  delay: ((i * 13) % 9) * 0.13,
-}))
+// Three concentric shells of dots — dense and bright near the core, sparser and
+// fainter further out, which is what gives the halo its aura falloff rather than
+// reading as three separate rings.
+const SHELLS = [
+  { count: 40, radius: 55, size: 4.4, alpha: 1.00, base: 3.6 },
+  { count: 30, radius: 67, size: 3.2, alpha: 0.72, base: 4.6 },
+  { count: 22, radius: 78, size: 2.5, alpha: 0.46, base: 5.6 },
+]
+
+// Deterministic jitter so the aura looks organic rather than like graph paper, and
+// so each dot breathes on its own clock instead of the whole ring pulsing at once.
+const DOTS = SHELLS.flatMap((shell, s) =>
+  Array.from({ length: shell.count }, (_, i) => {
+    const t = (i + (s * 0.37)) / shell.count       // phase-offset each shell
+    return {
+      t: t % 1,
+      radius: shell.radius + (((i * 7 + s * 3) % 7) - 3) * 0.9,
+      size:   shell.size * (0.8 + ((i * 5) % 5) * 0.1),
+      alpha:  shell.alpha,
+      dur:    shell.base + ((i * 11) % 13) * 0.16,
+      delay:  ((i * 13 + s * 5) % 17) * 0.21,
+    }
+  })
+)
 
 function moodLabel(ratio) {
   if (ratio >= 0.6) return 'Euphoric'
@@ -83,7 +96,7 @@ export default function MoodRing({ bullish = 0, bearish = 0, neutral = 0, total 
   const drivers = topDrivers.slice(0, 2)
 
   return (
-    <div className="relative flex flex-col items-center gap-2 shrink-0">
+    <div className="relative flex flex-col items-center gap-1 shrink-0">
       <button
         type="button"
         aria-expanded={open}
@@ -96,46 +109,52 @@ export default function MoodRing({ bullish = 0, bearish = 0, neutral = 0, total 
         className="relative cursor-pointer outline-none"
         style={{ width: SIZE, height: SIZE }}
       >
-        {/* Radial EQ — one rotated wrapper per bar, inner element does the dancing so
-            the rotation transform isn't clobbered by the animation. */}
-        {BARS.map((b, i) => {
-          const t   = i / NUM_BARS
-          const c   = idle ? IDLE : sampleRing(stops, t)
-          const lit = idle ? 0.28 : 0.95
+        {/* Aura — the outer wrapper holds the radial placement so the dot's own
+            scale animation can't clobber the rotate/translate. */}
+        {DOTS.map((d, i) => {
+          const c = idle ? IDLE : sampleRing(stops, d.t)
           return (
             <div
               key={i}
               className="absolute"
               style={{
                 left: '50%', top: '50%',
-                width: BAR_W, height: b.len,
-                marginLeft: -BAR_W / 2,
-                transformOrigin: '50% 0%',
-                transform: `rotate(${t * 360}deg) translateY(${RADIUS}px)`,
+                width: d.size, height: d.size,
+                marginLeft: -d.size / 2, marginTop: -d.size / 2,
+                transform: `rotate(${d.t * 360}deg) translateY(${-d.radius}px)`,
               }}
             >
               <div
+                className="animate-aura-dot w-full h-full rounded-full"
                 style={{
-                  width: '100%', height: '100%',
-                  borderRadius: BAR_W,
-                  background: `linear-gradient(180deg, ${rgba(c, lit)}, ${rgba(c, lit * 0.35)})`,
-                  boxShadow: idle ? 'none' : `0 0 7px ${rgba(c, 0.85)}`,
-                  transformOrigin: '50% 0%',
-                  animation: `eqBar ${b.dur}s ease-in-out ${b.delay}s infinite alternate`,
+                  background: rgba(c, idle ? 0.3 : d.alpha),
+                  boxShadow: idle ? 'none' : `0 0 ${d.size * 3}px ${rgba(c, 0.9)}`,
+                  animationDuration: `${d.dur}s`,
+                  animationDelay: `${d.delay}s`,
                 }}
               />
             </div>
           )
         })}
 
+        {/* Soft inner haze so the dots read as one aura, not a dotted outline */}
+        <div
+          className="absolute rounded-full pointer-events-none"
+          style={{
+            inset: SIZE / 2 - 84,
+            background: `radial-gradient(circle, ${rgba(color, idle ? 0.05 : 0.16)} 30%, transparent 68%)`,
+            filter: 'blur(12px)',
+          }}
+        />
+
         {/* Core */}
         <div
-          className="absolute rounded-full flex flex-col items-center justify-center"
+          className="animate-core-breathe absolute rounded-full flex flex-col items-center justify-center"
           style={{
-            inset: SIZE / 2 - RADIUS + 6,
-            background: `radial-gradient(circle at 50% 36%, ${rgba(color, 0.22)} 0%, rgba(16,0,34,0.95) 60%, rgba(10,0,20,0.99) 100%)`,
-            border: `1px solid ${rgba(color, 0.35)}`,
-            boxShadow: `inset 0 0 26px ${rgba(color, 0.18)}`,
+            inset: SIZE / 2 - CORE_R,
+            background: `radial-gradient(circle at 50% 36%, ${rgba(color, 0.24)} 0%, rgba(16,0,34,0.95) 60%, rgba(10,0,20,0.99) 100%)`,
+            border: `1px solid ${rgba(color, 0.4)}`,
+            boxShadow: `inset 0 0 26px ${rgba(color, 0.2)}, 0 0 30px ${rgba(color, 0.22)}`,
           }}
         >
           <span
