@@ -122,12 +122,17 @@ export default function MarketNewsFeed() {
   return (
     <div className="mt-4 animate-fade-in">
       <div className="vice-card mb-5 px-5 py-6 rounded-2xl">
-        <div className="flex flex-col md:flex-row md:items-start gap-5 md:gap-8">
-          <div className="flex-1 min-w-0 md:-mt-2">
+        {/* Left column stretches to the orb's height and pins the greeting to the top
+            with the supporting copy pushed to the bottom (md:mt-auto), so the text
+            spans the card instead of bunching up against the script line. */}
+        <div className="flex flex-col md:flex-row gap-5 md:gap-8">
+          <div className="flex-1 min-w-0 flex flex-col md:-mt-2">
             <h2 className="font-script text-5xl md:text-6xl mb-4 leading-[1.15]"
                 style={{ color: '#FF71CE', textShadow: '0 0 18px rgba(255,113,206,0.85), 0 0 46px rgba(255,113,206,0.4)' }}>
               {greeting()}
             </h2>
+
+            <div className="md:mt-auto md:pb-1">
             <p className="text-sm md:text-base leading-relaxed"
                style={{ color: 'rgba(240,228,255,0.9)', textShadow: '0 0 12px rgba(185,103,255,0.45)' }}>
               What's moving markets — geopolitics, economics, and macro trends.
@@ -151,9 +156,10 @@ export default function MarketNewsFeed() {
                        #FF355E ${neutPct + 5}%, #FF355E 100%)` }} />
               </div>
             )}
+            </div>
           </div>
 
-          <div className="flex justify-center md:pr-2">
+          <div className="flex justify-center md:items-center md:pr-2">
             <MoodRing bullish={bullish} bearish={bearish} neutral={neutral}
                       total={articles.length} topDrivers={topDrivers} />
           </div>
